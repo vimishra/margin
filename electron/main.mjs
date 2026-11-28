@@ -613,7 +613,18 @@ function createWindow() {
 // Crostini also offers) works. The display system is chosen before this code runs, so Margin starts itself again at
 // once with --ozone-platform=x11, before any window or server. A --ozone-platform given by hand is left alone.
 const crostini = process.platform === 'linux' && (fs.existsSync('/opt/google/cros-containers') || fs.existsSync('/dev/.cros_milestone'))
-const needsX11 = crostini && !!process.env.DISPLAY && !process.argv.some((a) => a.startsWith('--ozone-platform'))
+// The X server is there when its socket is (DISPLAY ":0" is /tmp/.X11-unix/X0). After a Chromebook restart Crostini's
+// X server sometimes does not come back, and Electron then crashes with "Missing X server or $DISPLAY".
+const xNumber = /^[^:]*:(\d+)/.exec(process.env.DISPLAY || '')?.[1]
+const xRunning = !!xNumber && fs.existsSync(`/tmp/.X11-unix/X${xNumber}`)
+const named = process.argv.find((a) => a.startsWith('--ozone-platform'))
+if (crostini && !xRunning && (!named || named.endsWith('x11'))) {
+  console.error(
+    "\n  Margin cannot reach the Linux environment's display (its X server is not running).\n" +
+      '  Right-click Terminal on the shelf, choose "Shut down Linux", then open Terminal and Margin again.\n',
+  )
+}
+const needsX11 = crostini && xRunning && !named
 if (needsX11) {
   app.relaunch({ args: [...process.argv.slice(1), '--ozone-platform=x11'] })
   app.exit(0)
