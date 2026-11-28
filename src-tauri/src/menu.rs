@@ -410,7 +410,8 @@ fn find_in_guide(app: &AppHandle) {
 fn printable_guides(app: &AppHandle) {
     let dir = app.path().resource_dir().map(|d| d.join("Documentation")).ok().filter(|d| d.exists()).or_else(|| {
         let dev = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("build").join("Documentation");
-        dev.exists().then_some(dev)
+        // The build makes this folder, empty, when the guides have not been printed (build.rs).
+        std::fs::read_dir(&dev).map(|mut d| d.next().is_some()).unwrap_or(false).then_some(dev)
     });
     match dir {
         Some(d) => platform::open_path(&d),

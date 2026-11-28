@@ -21,5 +21,12 @@ const COMMANDS: &[&str] = &[
 ];
 
 fn main() {
+    // The printable guides (build/Documentation, made by `npm run docs:pdf`, not checked in) are a resource of the
+    // bundle, and Tauri refuses a resource folder that does not exist. Only the installer needs them, so an empty
+    // folder stands in for `npm run app` on a fresh checkout.
+    let guides = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../build/Documentation");
+    if !guides.exists() {
+        std::fs::create_dir_all(&guides).expect("create build/Documentation");
+    }
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(tauri_build::AppManifest::new().commands(COMMANDS))).expect("tauri build");
 }
