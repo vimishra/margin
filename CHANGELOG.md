@@ -2,17 +2,18 @@
 
 What changed in each released version of Margin. Installers are on the [releases page](https://github.com/vimishra/margin/releases).
 
-## Unreleased: the Tauri rebuild (branch `tauri`)
+## 1.57.0 (2026-11-28)
 
-Margin rebuilt on the stack in `IMPLEMENTATION_SPEC.md`: a Rust server and a Tauri desktop shell around the same React front end. Not released; Electron 1.56.x stays the released line until this is merged.
+Margin rebuilt on the stack in `IMPLEMENTATION_SPEC.md`: a Rust server and a Tauri desktop shell around the same React front end. Notes, settings and shortcuts are the same as in 1.56.2. The Electron version is kept on the `electron` branch.
 
 ### Changed
 
-- **The desktop app is Tauri, not Electron.** The installer is 23 MB instead of about 250 MB, and the window shows a page in about half a second. Text is drawn by the system's own engine (Core Text through WKWebView on a Mac, WebKitGTK on Linux).
+- **The desktop app is Tauri, not Electron.** The installer is 23 MB instead of 141 MB (the app 27 MB instead of 302 MB), it starts about four times faster (the window shows a page in under half a second), and it uses about 40% less memory on a large notes folder. Text is drawn by the system's own engine (Core Text through WKWebView on a Mac, WebKitGTK on Linux).
 - **The server is Rust** (axum), for both the desktop app and the browser version (`margin-web`). It writes notes exactly as the Node server did, so files are not rewritten by the change; a test compares the two servers request by request.
 - **Settings come across.** On first start the app reads the Electron app's saved settings (tabs, theme, shortcuts, saved filters and the rest), and uses the same notes folder, version history and trash.
 - **Export as PDF** opens the print dialog (choose Save as PDF) instead of a save dialog.
 - **The printable guides** are printed with headless Chrome instead of Electron.
+- **On Linux** the package is called `margin` (it replaces `margin-notes`) and its files are in `/usr/lib/Margin`. On a Chromebook, Margin says when the Linux environment's display server is not running, instead of failing silently; `GDK_BACKEND=wayland margin` tries Wayland.
 
 ### Not carried over
 

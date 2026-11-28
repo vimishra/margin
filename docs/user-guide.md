@@ -242,7 +242,7 @@ An installer downloaded in a browser still works as before: drag Margin into App
 
 ## Installing on Linux or a Chromebook
 
-Each release also has a Linux package, `margin-notes_<version>_amd64.deb`, for 64-bit Intel or AMD computers running Debian or Ubuntu, including the Linux environment on a Chromebook. It needs no extra steps of the `xattr` kind.
+Each release also has a Linux package, `Margin_<version>_amd64.deb`, for 64-bit Intel or AMD computers running Debian or Ubuntu, including the Linux environment on a Chromebook. It needs no extra steps of the `xattr` kind.
 
 **On a Chromebook:**
 
@@ -251,11 +251,13 @@ Each release also has a Linux package, `margin-notes_<version>_amd64.deb`, for 6
 3. Open the **Files** app, go to **Downloads**, right-click the `.deb` and choose **Install with Linux**. Click **Install** and wait for it to finish.
 4. Open **Margin** from the launcher; it is in the **Linux apps** folder. You can pin it to the shelf like any app.
 
-**On Debian or Ubuntu:** download the `.deb`, then in a terminal, in the folder you saved it to, run `sudo apt install ./margin-notes_<version>_amd64.deb`. Open Margin from the applications menu, or run `margin`.
+**On Debian or Ubuntu:** download the `.deb`, then in a terminal, in the folder you saved it to, run `sudo apt install ./Margin_<version>_amd64.deb`. Open Margin from the applications menu, or run `margin`.
 
-**Updating:** install the newer `.deb` the same way; your notes and settings are kept. `margin-update` is for Macs only.
+**Updating:** install the newer `.deb` the same way; your notes and settings are kept. From 1.57 the package is called `margin` (it was `margin-notes`), and installing it removes the old one for you. `margin-update` is for Macs only.
 
-**On a Chromebook, Margin uses X11.** Crostini offers two display systems, Wayland and X11; under Wayland Margin's window does not appear (and, on some Chromebooks, a maximized window was twice as wide as the screen). So on a Chromebook Margin starts itself in X11, whether opened from the launcher or by typing `margin`; you may see the terminal prompt come back at once while the window opens. To try Wayland anyway, start it with `margin --ozone-platform=wayland`: a display system you name yourself is always used. If text looks soft, right-click Margin on the shelf and untick **Use low density**, then make Margin larger with Ctrl+= or its text size setting if needed.
+**On a Chromebook, Margin uses X11.** Crostini offers two display systems, Wayland and X11; under Wayland Margin's window does not appear (and, on some Chromebooks, a maximized window was twice as wide as the screen). So on a Chromebook Margin uses X11, whether opened from the launcher or by typing `margin`. To try Wayland anyway, start it with `GDK_BACKEND=wayland margin`: a display system you name yourself is always used. If text looks soft, right-click Margin on the shelf and untick **Use low density**, then make Margin larger with Ctrl+= or its text size setting if needed.
+
+**If Margin does not open on a Chromebook** (from the terminal you may see Margin's message that it cannot reach the display), the Linux environment's display server is not running; this can happen after the Chromebook restarts. Right-click **Terminal** on the shelf, choose **Shut down Linux**, then open Terminal and Margin again.
 
 If a Chromebook keeps showing a generic icon for Margin after an update, it is showing a remembered one: right-click the Terminal icon on the shelf, choose **Shut down Linux**, and open Margin again.
 
@@ -264,7 +266,7 @@ If a Chromebook keeps showing a generic icon for Margin after an update, it is s
 - New notes go to `~/Documents/Margin` until you choose a folder with **File → Choose Notes Folder**. On a Chromebook that folder is inside Linux; to keep notes in the Chromebook's own **My files** instead, share a folder with Linux in the Files app (right-click → **Share with Linux**), then choose it under `/mnt/chromeos/MyFiles/`.
 - Shortcuts use **Ctrl** where this guide says ⌘, and **Alt** where it says ⌥.
 - **Help → Command-Line Tool…** installs `margin-tasks` in `~/.local/bin`, as on a Mac.
-- The printable guides are in `/opt/Margin/resources/Documentation`.
+- The printable guides are in `/usr/lib/Margin/Documentation`.
 
 
 ## The window
@@ -1552,5 +1554,5 @@ You can edit the files in any other program, or add `.md` files to the folder. M
    python3 /Applications/Margin.app/Contents/Resources/tools/check_note.py "$HOME/Documents/Vault/Alpha.md" --vault "$HOME/Documents/Vault"
    ```
 
-   Use the path of your own note and notes folder. Anything unusual is marked `!!` with the line numbers; open the file in any text editor and look at those lines. On Linux the checker is at `/opt/Margin/resources/tools/check_note.py`.
+   Use the path of your own note and notes folder. Anything unusual is marked `!!` with the line numbers; open the file in any text editor and look at those lines. On Linux the checker is at `/usr/lib/Margin/tools/check_note.py`.
 3. **See where Margin is stuck.** Before opening the note, choose **View → Toggle Developer Tools**, then open the note. When Margin stops responding, go to the **Sources** tab in the developer tools and press the pause button (⏸, or F8). The **Call Stack** panel then lists the names of the functions Margin was running. They are names from Margin's code, not your note's text, so a screenshot of that panel shows exactly which part of Margin is struggling.
