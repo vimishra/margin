@@ -13,7 +13,7 @@ npm run serve      # the browser version on its own (target/release/margin-web)
 npm run typecheck  # tsc --noEmit; run after every change
 npm run docs       # regenerate docs/*.html from docs/*.md
 npm run docs:pdf   # the same, then HTML and PDF copies into build/Documentation/ for the installer
-npm test           # the quick checks in one go: typecheck, test:tasks, test:triage, cargo test
+npm test           # the quick checks in one go: versions agree, typecheck, test:tasks, test:triage, cargo test
 npm run test:tasks # the task rules, checked in the app's code and in the Python command-line tool
 npm run test:triage # the triage note parser against tests/triage/example.md (the owner's triage layout)
 npm run test:server # cargo test (front matter written exactly as js-yaml did) and tests/server/parity.mjs (the Rust server against the 1.x Node server, when a 1.x checkout is beside this one)
@@ -90,7 +90,7 @@ The owner's real notes (work meetings) are in `~/Documents/Vault`, set as `vault
 ## Working agreements with the owner
 
 - Commit and push only when asked. End commit messages with the `Co-Authored-By` line.
-- Build and publish an installer only when asked ("deploy" means: commit, push, bump the version, add a `CHANGELOG.md` entry, build the Apple-silicon `.dmg`, smoke-test it against a scratch folder, and publish a GitHub release). `.github/workflows/mac-build.yml` can also build the `.dmg` on demand from the Actions tab. `.github/workflows/linux-build.yml` builds the `.deb` the same way, installs and starts it, and with "Add to the release" attaches it to the release `mac-build.yml` published (run that first); a cloud session cannot upload a binary to a release itself, so use this.
+- Build and publish an installer only when asked ("deploy" means: commit, push, bump the version (in `package.json` and in `Cargo.toml`'s `[workspace.package]`; `npm test` fails if they differ), add a `CHANGELOG.md` entry, build the Apple-silicon `.dmg`, smoke-test it against a scratch folder, and publish a GitHub release). `.github/workflows/mac-build.yml` can also build the `.dmg` on demand from the Actions tab. `.github/workflows/linux-build.yml` builds the `.deb` the same way, installs and starts it, and with "Add to the release" attaches it to the release `mac-build.yml` published (run that first); a cloud session cannot upload a binary to a release itself, so use this.
 - The Electron version (1.56.x and earlier) is kept on the `electron` branch; `main` is the Tauri build from 1.57.0. Fix Electron only when asked, on that branch.
 - Work done from another computer, or by another coding agent, arrives as a branch on GitHub named after the tool (`claude/...`, `codex/...`), not on `main`; fetch and check for one when asked to sync.
 - `AGENTS.md` is a link to this file, so every agent reads the same instructions. Edit this file; never replace the link with a copy.

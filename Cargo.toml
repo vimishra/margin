@@ -2,6 +2,10 @@
 resolver = "2"
 members = ["crates/margin-server", "crates/margin-web", "src-tauri"]
 
+# The one Rust version number; keep it the same as package.json's (npm test checks).
+[workspace.package]
+version = "1.57.0"
+
 [profile.release]
 opt-level = 3
 lto = "thin"

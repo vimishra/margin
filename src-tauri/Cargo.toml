@@ -1,6 +1,6 @@
 [package]
 name = "margin-desktop"
-version = "1.56.2"
+version.workspace = true
 edition = "2021"
 license = "MIT"
 description = "Margin, the desktop app: the local server and a native window"
