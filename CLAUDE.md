@@ -13,6 +13,7 @@ npm run serve      # the browser version on its own (target/release/margin-web)
 npm run typecheck  # tsc --noEmit; run after every change
 npm run docs       # regenerate docs/*.html from docs/*.md
 npm run docs:pdf   # the same, then HTML and PDF copies into build/Documentation/ for the installer
+npm test           # the quick checks in one go: typecheck, test:tasks, test:triage, cargo test
 npm run test:tasks # the task rules, checked in the app's code and in the Python command-line tool
 npm run test:triage # the triage note parser against tests/triage/example.md (the owner's triage layout)
 npm run test:server # cargo test (front matter written exactly as js-yaml did) and tests/server/parity.mjs (the Rust server against the 1.x Node server, when a 1.x checkout is beside this one)
