@@ -1,7 +1,8 @@
 // Colour themes built into Margin, so they work on every computer, Bear or not. They are complete (no "base
 // theme") and in Bear's theme format like any other. "Things" and "Things Dark" follow the Obsidian theme "Things"
 // by Colin Eckert (MIT licence), itself after the Things 3 app: a white page, a soft grey-blue sidebar, a calm blue
-// accent, green tags and yellow highlights; and in dark, a blue-black page. Headings take one colour per level from
+// accent, green tags and yellow highlights; and in dark, the neutral greys of Things 3 itself. Page, sidebar and
+// selected sidebar row are read off the Things 3 app: light #FFFFFF, #F8F9FB, #DFE0E5; dark #262627, #272728, #3B3B3E. Headings take one colour per level from
 // the same cool family (deep blue, blue, steel blue, teal, slate), lightened for the dark page. They are Margin's default themes.
 import type { ColorTheme } from './themes'
 
@@ -9,7 +10,7 @@ const THINGS_LIGHT = {
   meta: { description: 'After the Obsidian theme “Things” (light): a white page, a soft sidebar, a blue accent and green tags.' },
   base: {
     'background color': '#FFFFFF',
-    'background secondary color': '#F6F7F8',
+    'background secondary color': '#F8F9FB',
     'text color': '#222222',
     'text secondary color': '#555E68',
     'accent color': '#4C8CE6',
@@ -50,32 +51,32 @@ const THINGS_LIGHT = {
     },
   },
   sidebar: {
-    'background color': '#F6F7F8',
+    'background color': '#F8F9FB',
     'text color': '#222222',
     'icon color': '#707070',
-    'background secondary color': '#E2E5E9',
+    'background secondary color': '#DFE0E5',
     'selected icon color': '#4C8CE6',
     'stroke color': '#EBEDF0',
   },
 }
 
 const THINGS_DARK = {
-  meta: { description: 'After the Obsidian theme “Things” (dark): a blue-black page and sidebar, a light blue accent and green tags.' },
+  meta: { description: 'After the Obsidian theme “Things” (dark): a dark grey page and sidebar as in Things 3, a light blue accent and green tags.' },
   base: {
-    'background color': '#1C2127',
-    'background secondary color': '#252A32',
+    'background color': '#262627',
+    'background secondary color': '#2E2E30',
     'text color': '#DADADA',
     'text secondary color': '#BEC6CF',
     'accent color': '#79A9EC',
-    'stroke color': '#35393E',
+    'stroke color': '#38383A',
   },
   editor: {
     'background color': '$base.background color',
     'text color': '$base.text color',
-    'text light color': '#7D8C9C',
+    'text light color': '#8A8A8E',
     'accent color': '$base.accent color',
     'link color': '#79A9EC',
-    'list marker color': '#5D6D7E',
+    'list marker color': '#6E6E73',
     'cursor color': '#79A9EC',
     'selection color': 'rgba(121, 169, 236, 0.25)',
     headers: {
@@ -89,9 +90,9 @@ const THINGS_DARK = {
     task: { 'check color': '#79A9EC' },
     highlighter: { default: { 'background color': 'rgba(255, 208, 0, 0.4)', 'text color': '#FFFFFF' } },
     code: {
-      'background color': '#282C34',
+      'background color': '#2E2E30',
       'text color': '#ABB2BF',
-      'border color': '#35393E',
+      'border color': '#38383A',
       'syntax highlight': {
         comment: '#5C6370',
         keyword: '#C678DD',
@@ -104,12 +105,12 @@ const THINGS_DARK = {
     },
   },
   sidebar: {
-    'background color': '#181C20',
+    'background color': '#272728',
     'text color': '#DADADA',
     'icon color': '#999999',
-    'background secondary color': '#2C313C',
+    'background secondary color': '#3B3B3E',
     'selected icon color': '#79A9EC',
-    'stroke color': '#181C20',
+    'stroke color': '#313133',
   },
 }
 

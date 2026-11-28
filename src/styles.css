@@ -6444,6 +6444,11 @@ kbd {
 :root[data-color-theme] mark {
   color: var(--theme-mark-text);
 }
+/* The tab bar takes the theme's page colour: its tabs use the page's text colours, and a theme's sidebar can be dark
+   beside a light page. */
+:root[data-color-theme] .tabbar {
+  background: var(--bg);
+}
 :root[data-color-theme] .sidebar {
   --bg: var(--theme-side-bg);
   --bg-side: var(--theme-side-bg);

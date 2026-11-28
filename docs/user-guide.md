@@ -1402,7 +1402,7 @@ Page width is measured in characters per line, and applies to notes, the journal
 
 ### Colour themes from Bear
 
-**Margin's default themes are Things and Things Dark,** built into Margin, so they work on any computer, with or without Bear. They follow the Obsidian theme "Things" (after the Things 3 app): a white page with a soft grey-blue sidebar, or a blue-black page in dark; a calm blue accent and links, green tags and yellow highlights. Headings are coloured by level from one cool family: deep blue, blue, steel blue, teal and slate (lighter in dark). A colour you set for a heading in Settings → Text styles still wins. Choose **None** in the gallery for Margin's own colours, or any other theme; built-in themes have no × to remove them. If you had no theme chosen, Margin switched to these once; a theme you had picked stays.
+**Margin's default themes are Things and Things Dark,** built into Margin, so they work on any computer, with or without Bear. They follow the Obsidian theme "Things" (after the Things 3 app): the page, sidebar and selected-row colours of the Things 3 app itself, light and dark; a calm blue accent and links, green tags and yellow highlights. Headings are coloured by level from one cool family: deep blue, blue, steel blue, teal and slate (lighter in dark). A colour you set for a heading in Settings → Text styles still wins. Choose **None** in the gallery for Margin's own colours, or any other theme; built-in themes have no × to remove them. If you had no theme chosen, Margin switched to these once; a theme you had picked stays.
 
 Margin can also use Bear's colour themes: Red Graphite, Charcoal, Solarized, Nord, Dracula, Gruvbox, Tokyo Night, Everforest, Catppuccin, Rosé Pine, Shibuya and the rest.
 
