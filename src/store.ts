@@ -2280,8 +2280,9 @@ function applyColorTheme(dark: boolean) {
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v)
   const styles = get().settings.styles
   for (const [key] of STYLE_KEYS) {
-    // The theme's colour for this heading level, else its one heading colour; a colour set in Text styles wins.
-    const color = /^h\d$/.test(key) ? vars[`--theme-${key}`] || vars['--theme-heading'] : ''
+    // The theme's colour for this heading level (else its one heading colour), or for bold or italic text; a colour
+    // set in Text styles wins.
+    const color = /^h\d$/.test(key) ? vars[`--theme-${key}`] || vars['--theme-heading'] : vars[`--theme-${key}`] || ''
     if (!color) continue
     const style = { ...DEFAULT_STYLES[key], ...styles?.[key] }
     if (!styleColor(style, dark)) root.style.setProperty(`--${key}-color`, color)

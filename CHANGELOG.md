@@ -2,6 +2,24 @@
 
 What changed in each released version of Margin. Installers are on the [releases page](https://github.com/vimishra/margin/releases).
 
+## 1.58.0 (2026-11-28)
+
+### Added
+
+- **Things and Things Dark,** built-in colour themes and the new defaults: after the Obsidian theme "Things", with the page, sidebar and selected-row colours of the Things 3 app itself. Headings are coloured by level (deep blue, blue, steel blue, teal, slate), **bold** is amber and *italic* violet, bullets and list numbers the accent blue. They need no Bear. A light or dark slot with no theme switches to them once; a theme you picked stays.
+- **Links on task lines are pills** (`[Chat](…)`, `[Email](…)`), in the editor, read mode, the Tasks view and exports, as in the Triage view.
+- **⇧⌘Y** (Alt+Y in a browser) folds or unfolds *Tasks for this day* under a daily note.
+- `npm test` runs the quick checks (versions agree, type check, task and triage tests, Rust tests).
+
+### Changed
+
+- **Faster with a large notes folder:** switching task lists about 200 → 30 ms (a long list draws its first rows at once and fills in the rest); typing in a long note within a frame (the side panel, status bar, sidebar counts and focus watcher catch up after a pause); opening a 5,000-line note 75 → 34 ms.
+- The Tasks view's heading names the list (Anytime, Today…) with what it holds.
+- The tab bar: wider tabs (at least 160 px), a shorter bar, a clearer close icon; with a colour theme it takes the theme's page colour.
+- Grouped by project, projects and their tasks sit in under their area.
+- Rebuilding after a change takes about 12 s instead of 42 (installers keep full optimisation).
+- A fresh clone builds and tests without first building the page or the guides.
+
 ## 1.57.0 (2026-11-28)
 
 Margin rebuilt on the stack in `IMPLEMENTATION_SPEC.md`: a Rust server and a Tauri desktop shell around the same React front end. Notes, settings and shortcuts are the same as in 1.56.2. The Electron version is kept on the `electron` branch.

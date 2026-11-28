@@ -125,6 +125,9 @@ export function themeVars(t: ThemeFile): Record<string, string> {
     const v = c(`editor.headers.h${n} color`)
     if (v) vars[`--theme-h${n}`] = v
   }
+  // Bold and italic text in colour: also Margin's own keys (editor."bold color", editor."italic color").
+  if (c('editor.bold color')) vars['--theme-bold'] = c('editor.bold color')
+  if (c('editor.italic color')) vars['--theme-italic'] = c('editor.italic color')
   // The sidebar: its own page, text and selection.
   const sideBg = c('sidebar.background color') || bg
   const sideText = c('sidebar.text color') || text
@@ -153,7 +156,7 @@ export function themeVars(t: ThemeFile): Record<string, string> {
 
 /** Every variable a theme can set, to take them all off again when it is turned off. */
 export const THEME_VAR_NAMES = Object.keys(themeVars({ editor: { 'background color': '#fff', 'text color': '#000' } }))
-  .concat(['--syn-comment', '--syn-keyword', '--syn-string', '--syn-number', '--syn-function', '--syn-type', '--syn-property', '--theme-heading', '--theme-h1', '--theme-h2', '--theme-h3', '--theme-h4', '--theme-h5'])
+  .concat(['--syn-comment', '--syn-keyword', '--syn-string', '--syn-number', '--syn-function', '--syn-type', '--syn-property', '--theme-heading', '--theme-h1', '--theme-h2', '--theme-h3', '--theme-h4', '--theme-h5', '--theme-bold', '--theme-italic'])
   .filter((v, i, a) => a.indexOf(v) === i)
 
 /** Three colours that sum a theme up, for its swatch: page, text, accent. */

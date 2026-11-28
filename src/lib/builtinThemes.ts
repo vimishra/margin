@@ -3,7 +3,9 @@
 // by Colin Eckert (MIT licence), itself after the Things 3 app: a white page, a soft grey-blue sidebar, a calm blue
 // accent, green tags and yellow highlights; and in dark, the neutral greys of Things 3 itself. Page, sidebar and
 // selected sidebar row are read off the Things 3 app: light #FFFFFF, #F8F9FB, #DFE0E5; dark #262627, #272728, #3B3B3E. Headings take one colour per level from
-// the same cool family (deep blue, blue, steel blue, teal, slate), lightened for the dark page. They are Margin's default themes.
+// the same cool family (deep blue, blue, steel blue, teal, slate), lightened for the dark page;
+// bold text is a warm amber and italic a soft violet, set apart from the blue links; bullets and list numbers take
+// the accent blue, like the checkboxes. They are Margin's default themes.
 import type { ColorTheme } from './themes'
 
 const THINGS_LIGHT = {
@@ -22,7 +24,7 @@ const THINGS_LIGHT = {
     'text light color': '#A2AAB3',
     'accent color': '$base.accent color',
     'link color': '#4C8CE6',
-    'list marker color': '#A2AAB3',
+    'list marker color': '#4C8CE6',
     'cursor color': '#4C8CE6',
     'selection color': 'rgba(76, 140, 230, 0.25)',
     headers: {
@@ -32,6 +34,8 @@ const THINGS_LIGHT = {
       'h4 color': '#1F8273',
       'h5 color': '#56658A',
     },
+    'bold color': '#B45309',
+    'italic color': '#6B5B95',
     tag: { 'background color': '#BDE1D3', 'text color': '#1D694B' },
     task: { 'check color': '#4C8CE6' },
     highlighter: { default: { 'background color': 'rgba(255, 208, 0, 0.4)', 'text color': '#222222' } },
@@ -76,7 +80,7 @@ const THINGS_DARK = {
     'text light color': '#8A8A8E',
     'accent color': '$base.accent color',
     'link color': '#79A9EC',
-    'list marker color': '#6E6E73',
+    'list marker color': '#79A9EC',
     'cursor color': '#79A9EC',
     'selection color': 'rgba(121, 169, 236, 0.25)',
     headers: {
@@ -86,6 +90,8 @@ const THINGS_DARK = {
       'h4 color': '#6CC2AE',
       'h5 color': '#A3AFC4',
     },
+    'bold color': '#F2B866',
+    'italic color': '#B9A9E0',
     tag: { 'background color': '#1D694B', 'text color': '#FFFFFF' },
     task: { 'check color': '#79A9EC' },
     highlighter: { default: { 'background color': 'rgba(255, 208, 0, 0.4)', 'text color': '#FFFFFF' } },
