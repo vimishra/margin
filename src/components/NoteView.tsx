@@ -73,7 +73,7 @@ function exportItems(note: Note) {
     {
       label: 'PDF…',
       icon: <Printer size={15} />,
-      hint: desktop ? undefined : 'Print dialog',
+      hint: desktop?.savePdf ? undefined : 'Print dialog',
       onSelect: run(async (n) => {
         const saved = await exportPdf(n)
         if (saved) toast(`PDF saved to ${saved}`)

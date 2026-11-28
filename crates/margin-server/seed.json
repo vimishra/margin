@@ -1,0 +1,161 @@
+[
+ {
+  "path": "Welcome to Margin.md",
+  "title": "Welcome to Margin",
+  "createdAgo": 7200000,
+  "updatedAgo": 3600000,
+  "pinned": true,
+  "tags": [
+   "guide"
+  ],
+  "content": "Margin keeps every note as a plain markdown file in a folder on your disk. No database, no lock-in — open the `vault` folder in any editor and it all still makes sense.\n\n## Find your way around\n\n- **⌘K** — search everything, jump between notes, run commands. Press it twice-quick: the first result is always the note you were just in.\n- **⌥C** — quick capture from anywhere. It lands in today's daily note.\n- **⌥D** — open today's daily note. **⌥N** — new note. **⌥S** — new scratch note.\n- **⌘E** — switch to a read-only view and back. **⌘.** — show or hide the backlinks pane.\n\n## What to try\n\n- [ ] Open the [[Markdown tour]] to see tables, math and code\n- [ ] Open today's daily note and drag some cards around the canvas\n- [ ] Type `[[` in any note to link to another one\n- [ ] Capture a link in **Research** and collect a few quotes\n- [ ] Make a scratch note — it cleans itself up after a week\n\n## How things are organised\n\n| Thing | What it is on disk |\n| --- | --- |\n| Notebook | A folder |\n| Note | A `.md` file with a little frontmatter |\n| Tag | `tags:` in frontmatter, or an inline #hashtag |\n| Canvas | Cards stored as markdown at the end of the note |\n| Images & PDFs | Files in `attachments/` |\n| History | Snapshots in `.history/` |\n\nNotes link to each other with `[[double brackets]]`. See [[Reading list]] or [[Project Atlas — kickoff]] for examples, and check the backlinks pane on the right to see what points here."
+ },
+ {
+  "path": "Learning/Markdown tour.md",
+  "title": "Markdown tour",
+  "createdAgo": 172800000,
+  "updatedAgo": 10800000,
+  "tags": [
+   "guide",
+   "markdown"
+  ],
+  "content": "Everything here is standard markdown, rendered as you type. Put the cursor on a line to see and edit its source.\n\n## Text\n\nRegular, **bold**, *italic*, ~~struck~~, `inline code`, and [links](https://commonmark.org). Inline tags like #markdown work anywhere.\n\n> A blockquote for the line you want to remember.\n\n## Lists and tasks\n\n1. Ordered lists\n2. Keep counting on Enter\n\n- [x] Tasks can be ticked with a click\n- [ ] The file updates when you tick them\n\n## Tables\n\n| Method | Time | Space | Stable |\n| :-- | :-: | :-: | :-: |\n| Merge sort | $O(n \\log n)$ | $O(n)$ | yes |\n| Quick sort | $O(n \\log n)$ avg | $O(\\log n)$ | no |\n| Heap sort | $O(n \\log n)$ | $O(1)$ | no |\n\n## Math\n\nInline math sits in the sentence, like $e^{i\\pi} + 1 = 0$. Display math gets its own line:\n\n$$\n\\hat{f}(\\xi) = \\int_{-\\infty}^{\\infty} f(x)\\, e^{-2\\pi i x \\xi}\\, dx\n$$\n\n$$\n\\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\varepsilon_0}\n\\qquad\n\\nabla \\times \\mathbf{B} = \\mu_0 \\mathbf{J} + \\mu_0 \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}\n$$\n\n## Code\n\n```python\ndef fib(n: int) -> int:\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```\n\n## Images and files\n\nPaste or drop an image straight into the editor. It is saved to `attachments/` and linked like any markdown image. PDFs embed the same way: `![paper](attachments/paper.pdf)`.\n\nBack to [[Welcome to Margin]]."
+ },
+ {
+  "path": "Work/Project Atlas — kickoff.md",
+  "title": "Project Atlas — kickoff",
+  "createdAgo": 518400000,
+  "updatedAgo": 100800000,
+  "tags": [
+   "atlas",
+   "meeting"
+  ],
+  "pinned": true,
+  "content": "**Attendees:** Priya, Marcus, Elena, me\n\n## Goals for the quarter\n\n1. Cut onboarding time from 9 days to 4\n2. Ship the new permissions model behind a flag\n3. Retire the legacy export pipeline\n\n## Decisions\n\n- Weekly sync moves to Tuesdays\n- Elena owns the migration plan, see [[Atlas migration plan]]\n- We write a short decision record for anything that changes the data model\n\n## Action items\n\n- [x] Share the draft timeline\n- [ ] Review risks with security\n- [ ] Book the customer interviews\n\n## Open questions\n\nHow much of the export pipeline is still used? Marcus thinks under 5% of accounts. Need numbers before we commit. #question"
+ },
+ {
+  "path": "Work/Atlas migration plan.md",
+  "title": "Atlas migration plan",
+  "createdAgo": 432000000,
+  "updatedAgo": 172800000,
+  "tags": [
+   "atlas",
+   "plan"
+  ],
+  "content": "Follows from [[Project Atlas — kickoff]].\n\n## Phases\n\n| Phase | Scope | Owner | Target |\n| --- | --- | --- | --- |\n| 0 | Audit current usage | Marcus | Week 1 |\n| 1 | Dual-write to new store | Elena | Week 3 |\n| 2 | Backfill and verify | Elena | Week 5 |\n| 3 | Cut over, keep rollback | Priya | Week 7 |\n\n## Risks\n\n- Backfill throughput. Rough estimate: $\\frac{4.2 \\times 10^8 \\text{ rows}}{12{,}000 \\text{ rows/s}} \\approx 9.7$ hours\n- Rollback window is short once dual-write stops\n\n## Notes\n\nKeep the old tables read-only for 30 days after cut-over."
+ },
+ {
+  "path": "Work/1-1 notes.md",
+  "title": "1-1 notes",
+  "createdAgo": 777600000,
+  "updatedAgo": 259200000,
+  "tags": [
+   "meeting"
+  ],
+  "content": "Running notes, newest first.\n\n## This week\n\n- Feedback on the Atlas proposal: tighten the summary, lead with the customer problem\n- Growth: write more, present at the next all-hands\n\n## Last week\n\n- Agreed to hand off on-call rotation planning\n- Asked for a budget line for the research interviews"
+ },
+ {
+  "path": "Research/How to take smart notes.md",
+  "title": "How to take smart notes",
+  "createdAgo": 345600000,
+  "updatedAgo": 93600000,
+  "type": "article",
+  "tags": [
+   "notes",
+   "reading"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Zettelkasten",
+  "status": "reading",
+  "content": "## Summary\n\nA Zettelkasten is a web of small notes, each about one idea, linked to the others. The value comes from the links, not the pile.\n\n## Quotes\n\n> One cannot think without writing.\n\n> The slip-box is not a collection of notes. Working with it is less about retrieving specific notes and more about being pointed to relevant facts.\n\n## My notes\n\n- Write notes in my own words, one idea each\n- Link when writing, not later. Compare with [[Reading list]]\n- Daily notes are the inbox; the good bits graduate into their own notes\n\n## Links\n\n- [Zettelkasten on Wikipedia](https://en.wikipedia.org/wiki/Zettelkasten)"
+ },
+ {
+  "path": "Research/Spaced repetition.md",
+  "title": "Spaced repetition",
+  "createdAgo": 172800000,
+  "updatedAgo": 172800000,
+  "type": "article",
+  "tags": [
+   "learning",
+   "memory"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Spaced_repetition",
+  "status": "unread",
+  "content": "## Summary\n\nReviewing just before you would forget is far more efficient than cramming.\n\n## Quotes\n\n>\n\n## My notes\n\nThe forgetting curve is roughly $R = e^{-t/S}$ where $S$ is the stability of the memory. Each successful review increases $S$."
+ },
+ {
+  "path": "Learning/Linear algebra — eigenvalues.md",
+  "title": "Linear algebra — eigenvalues",
+  "createdAgo": 604800000,
+  "updatedAgo": 345600000,
+  "tags": [
+   "math",
+   "learning"
+  ],
+  "content": "A vector $v \\neq 0$ is an eigenvector of $A$ if $Av = \\lambda v$ for some scalar $\\lambda$.\n\n## Finding them\n\nSolve the characteristic equation:\n\n$$\n\\det(A - \\lambda I) = 0\n$$\n\nFor a $2 \\times 2$ matrix this is $\\lambda^2 - \\operatorname{tr}(A)\\,\\lambda + \\det(A) = 0$.\n\n## Example\n\n$$\nA = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}\n\\quad\\Rightarrow\\quad\n\\lambda_1 = 3,\\; \\lambda_2 = 1\n$$\n\n## Why it matters\n\n- Diagonalisation: $A = PDP^{-1}$ makes powers of $A$ cheap\n- PCA picks the eigenvectors of the covariance matrix with the largest eigenvalues\n\nRelated: [[Markdown tour]] for more math syntax."
+ },
+ {
+  "path": "Personal/Reading list.md",
+  "title": "Reading list",
+  "createdAgo": 1036800000,
+  "updatedAgo": 172800000,
+  "tags": [
+   "reading"
+  ],
+  "content": "## Now\n\n- *The Pragmatic Programmer* — halfway\n- [[How to take smart notes]]\n\n## Next\n\n- [ ] *Thinking in Systems*\n- [ ] *A Philosophy of Software Design*\n- [ ] *The Design of Everyday Things*\n\n## Done\n\n- [x] *Deep Work*"
+ },
+ {
+  "path": "Personal/Trip to Lisbon.md",
+  "title": "Trip to Lisbon",
+  "createdAgo": 1296000000,
+  "updatedAgo": 691200000,
+  "tags": [
+   "travel"
+  ],
+  "content": "## Plan\n\n| Day | Area | Ideas |\n| --- | --- | --- |\n| Fri | Alfama | Tram 28, Miradouro de Santa Luzia |\n| Sat | Belém | Pastéis, the tower, MAAT |\n| Sun | Sintra | Pena Palace, early train |\n\n## To book\n\n- [x] Flights\n- [ ] Sintra train tickets\n- [ ] Dinner on Saturday"
+ },
+ {
+  "path": "Ideas/App ideas.md",
+  "title": "App ideas",
+  "createdAgo": 864000000,
+  "updatedAgo": 432000000,
+  "tags": [
+   "idea"
+  ],
+  "content": "- A habit tracker that only asks one question a day\n- Shared grocery list that learns the shop layout\n- Browser extension that saves the paragraph, not the page"
+ },
+ {
+  "path": "Daily/{{yesterday}}.md",
+  "title": "{{yesterday}}",
+  "createdAgo": 108000000,
+  "updatedAgo": 90000000,
+  "type": "daily",
+  "content": "- 09:10 Standup: migration audit is ahead of schedule\n- 11:30 Read half of [[How to take smart notes]]\n- 16:45 Idea: link daily notes to the projects they mention"
+ },
+ {
+  "path": "Daily/{{today}}.md",
+  "title": "{{today}}",
+  "createdAgo": 10800000,
+  "updatedAgo": 3600000,
+  "type": "daily",
+  "view": "canvas",
+  "content": "- Morning pages go here. Switch to **Canvas** to lay the day out spatially.\n\n<!-- canvas -->\n<!-- card id=c1 x=0 y=0 w=280 h=170 color=amber -->\n### Today\n\n- [ ] Review risks with security\n- [ ] Draft the Atlas summary\n- [x] Inbox to zero\n<!-- /card -->\n<!-- card id=c2 x=340 y=-20 w=280 h=130 color=blue -->\n**Atlas**\n\nKickoff notes are in [[Project Atlas — kickoff]]. The plan lives in [[Atlas migration plan]].\n<!-- /card -->\n<!-- card id=c3 x=340 y=170 w=280 h=150 color=green -->\n**Reading**\n\nContinue [[How to take smart notes]]\n\n> Link when writing, not later.\n<!-- /card -->\n<!-- card id=c4 x=0 y=230 w=280 h=120 -->\nDouble-click empty space to add a card. Drag the dot on a card to connect it to another.\n<!-- /card -->\n<!-- card id=c5 x=680 y=60 w=240 h=120 color=pink -->\n**Idea**\n\nBackfill estimate: $\\approx 9.7$ hours. Worth a dry run first?\n<!-- /card -->\n<!-- edge from=c1 to=c2 -->\n<!-- edge from=c2 to=c5 -->\n<!-- edge from=c1 to=c3 -->"
+ },
+ {
+  "path": "Scratch/Scratch — call with vendor.md",
+  "title": "Scratch — call with vendor",
+  "createdAgo": 86400000,
+  "updatedAgo": 86400000,
+  "type": "scratch",
+  "expiresIn": 518400000,
+  "content": "- Renewal is up in March\n- They can do 15% if we commit to two years\n- Ask about the audit log add-on"
+ },
+ {
+  "path": "Scratch/Scratch — regex for dates.md",
+  "title": "Scratch — regex for dates",
+  "createdAgo": 18000000,
+  "updatedAgo": 18000000,
+  "type": "scratch",
+  "expiresIn": 86400000,
+  "content": "```\n\\d{4}-\\d{2}-\\d{2}\n```\n\nMatches ISO dates. Delete me once the script works."
+ }
+]

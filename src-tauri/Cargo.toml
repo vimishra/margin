@@ -1,0 +1,29 @@
+[package]
+name = "margin-desktop"
+version = "1.56.2"
+edition = "2021"
+license = "MIT"
+description = "Margin, the desktop app: the local server and a native window"
+
+[[bin]]
+name = "margin"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+margin-server = { path = "../crates/margin-server" }
+tauri = { version = "2", features = ["devtools"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+dirs = "5"
+url = "2"
+rusty-leveldb = "3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"

@@ -32,6 +32,14 @@ jobs:
 
       - run: npm ci
 
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-linux-${{ hashFiles('Cargo.lock') }}
+
       - name: Read the version
         id: version
         run: |
@@ -39,43 +47,38 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "### Margin $v for Linux from \`${{ github.ref_name }}\`" >> "$GITHUB_STEP_SUMMARY"
 
-      # The printable guides are made by Electron, which needs a display: xvfb gives it one.
+      # WebKitGTK and GTK to build against; the printable guides are printed by the runner's Chrome.
       - name: Build the .deb
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf xvfb
           npx vite build
-          node scripts/build-docs.mjs
-          xvfb-run -a npx electron --no-sandbox scripts/docs-pdf.mjs
-          npx electron-builder --linux deb --x64 --publish never
+          npm run docs:pdf
+          npx tauri build --bundles deb
+          mkdir -p release && cp target/release/bundle/deb/*.deb release/
 
       # Install the .deb as a user would (apt pulls in what it depends on), then start it once against an empty
-      # notes folder and its own profile; MARGIN_CAPTURE saves a picture of the window and quits.
+      # notes folder and its own profile, on a virtual display; MARGIN_SMOKE makes it print what the page reported
+      # once it had drawn itself, and quit.
       - name: Install and start-up test
         run: |
           deb=$(ls release/*.deb | head -1)
           sudo apt-get install -y -qq "./$deb"
-          built=$(dpkg-query -W -f='${Version}' margin-notes)
+          built=$(dpkg-query -W -f='${Version}' margin)
           echo "Installed $deb, version $built"
           test "$built" = "${{ steps.version.outputs.version }}"
           mkdir -p "$RUNNER_TEMP/vault" "$RUNNER_TEMP/data" "$RUNNER_TEMP/profile"
-          # The runner has no graphics card, and taking the picture with GPU drawing on fails now and then
-          # ("UnknownVizError"): draw in software, and try up to three times, a minute each.
-          for try in 1 2 3; do
-            VAULT_DIR="$RUNNER_TEMP/vault" MARGIN_DATA_DIR="$RUNNER_TEMP/data" MARGIN_CAPTURE="$RUNNER_TEMP/start-up.png" \
-              timeout 60 xvfb-run -a margin --no-sandbox --disable-gpu --user-data-dir="$RUNNER_TEMP/profile" || true
-            test -s "$RUNNER_TEMP/start-up.png" && break
-            echo "No picture on try $try"
-          done
-          test -s "$RUNNER_TEMP/start-up.png"
-          echo "Installed with apt, started, and showed its window; starter notes written: $(ls "$RUNNER_TEMP/vault" | wc -l | tr -d ' ')" >> "$GITHUB_STEP_SUMMARY"
+          VAULT_DIR="$RUNNER_TEMP/vault" MARGIN_DATA_DIR="$RUNNER_TEMP/data" MARGIN_PROFILE="$RUNNER_TEMP/profile" MARGIN_SMOKE=1 \
+            timeout 90 xvfb-run -a margin | tee "$RUNNER_TEMP/start-up.txt"
+          grep -q "MARGIN_SMOKE ok" "$RUNNER_TEMP/start-up.txt"
+          echo "Installed with apt, started, and drew its page; starter notes written: $(ls "$RUNNER_TEMP/vault" | wc -l | tr -d ' ')" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Keep the start-up picture
+      - name: Keep the start-up output
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
           name: start-up-linux-run${{ github.run_number }}
-          path: ${{ runner.temp }}/start-up.png
+          path: ${{ runner.temp }}/start-up.txt
           if-no-files-found: ignore
           retention-days: 14
 

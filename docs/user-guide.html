@@ -767,7 +767,7 @@ Daily/  Meetings/  Inbox/  Templates/  Scratch/  Assets/    managed by Margin
 <h3 id="the-status-bar">The status bar</h3>
 <p>A small bar at the bottom right of a note shows how many tasks are open in it (&quot;All tasks done&quot; once none are; hover for how many are done and cancelled), its words and characters, and a reading time for longer notes. Select some text and it shows the words and characters in the selection instead. Words are counted in the text as it reads: link targets, markdown marks, task details and block ids are left out. Turn it off in Settings → Appearance → Status bar.</p>
 <h3 id="right-click-and-the-format-menu">Right-click and the Format menu</h3>
-<p>In the desktop app, right-clicking a task (or a selection of tasks) puts what you can do to it at the top of the menu: <strong>Mark as Done</strong> (or Not Done), <strong>Cancel Task</strong> (or Reopen), <strong>Move to Today</strong>, <strong>When…</strong>, <strong>Due Date…</strong> and <strong>Change Priority</strong>. They act on the task you clicked, not wherever the cursor was, and on every selected task when you click inside a selection. Right-clicking in a note also offers spelling suggestions, Cut, Copy and Paste, Look Up, &quot;Search Notes for…&quot;, and Format, Paragraph and Insert menus. Right-clicking a link offers Open, Open to the Side and Copy Link.</p>
+<p>In the desktop app, right-clicking a task (or a selection of tasks) puts what you can do to it at the top of the menu: <strong>Mark as Done</strong> (or Not Done), <strong>Cancel Task</strong> (or Reopen), <strong>Move to Today</strong>, <strong>When…</strong>, <strong>Due Date…</strong> and <strong>Change Priority</strong>. They act on the task you clicked, not wherever the cursor was, and on every selected task when you click inside a selection. Right-clicking in a note also offers Cut, Copy and Paste, &quot;Search Notes for…&quot; (right-clicking a word selects it), and Format, Paragraph and Insert menus. Misspelt words are underlined as you type; the right-click menu does not list suggestions. Right-clicking a link offers Open, Open to the Side and Copy Link.</p>
 <p>The same commands are in the menu bar under <strong>Format</strong>, for the note you are editing, in one list with no submenus. Lines divide it into groups:</p>
 <ul>
 <li><strong>Bold</strong> (⌘B), <strong>Italic</strong> (⌘I), <strong>Strikethrough</strong>, <strong>Inline Code</strong>. They wrap the selected text; a space or line end selected at either end stays outside the marks, since markdown does not make <code>**word **</code> bold. They also switch the style off: on text that is already bold (or italic, struck or code), with it selected or the cursor anywhere inside it, the same key or menu item takes the marks off that stretch. Bold and italic together (<code>***word***</code>) lose only the one you choose.</li>
@@ -1209,7 +1209,7 @@ Daily/  Meetings/  Inbox/  Templates/  Scratch/  Assets/    managed by Margin
 <p><strong>Export</strong> (the download button on a note):</p>
 <ul>
 <li><strong>Markdown</strong>, <strong>Web page (.html)</strong> and <strong>Word (.doc)</strong> save a file.</li>
-<li><strong>PDF</strong> saves directly in the desktop app; in a browser it opens the print dialog.</li>
+<li><strong>PDF</strong> opens the print dialog, with only the note on the page: choose <strong>Save as PDF</strong> (on a Mac, at the bottom left; on Linux, <strong>Print to File</strong>).</li>
 <li><strong>Copy for Google Docs</strong> copies the formatted note; paste it into a new document.</li>
 </ul>
 <h2 id="importing-from-obsidian">Importing from Obsidian</h2>
@@ -1437,7 +1437,7 @@ Daily/  Meetings/  Inbox/  Templates/  Scratch/  Assets/    managed by Margin
 </code></pre>
 <p>Type <code>@remind(</code> and then a day and time in words, such as <code>fri 2pm</code>, <code>tomorrow 9:30</code>, <code>14:00</code> (today) or <code>next monday</code> (at 9:00), and pick the suggestion; or use <strong>/Remind me</strong>. In Quick task you can type the words and leave them: they become a date and time when it saves.</p>
 <ul>
-<li><strong>In the desktop app</strong> it is a system notification with the task's text, its time and its note. Click it to bring Margin forward with the task's note open, the cursor at the end of the task. The first one may make macOS ask whether Margin can show notifications.</li>
+<li><strong>In the desktop app</strong> it is a system notification with the task's text, its time and its note. Clicking it does not open the note; the task is in Today or wherever its dates put it. The first one may make macOS ask whether notifications may be shown.</li>
 <li><strong>Margin has to be running.</strong> It does not need its window open: closing the window keeps the app running and the reminders coming. If Margin was not running at the time, the reminder shows when it next starts, if that is within a day.</li>
 <li><strong>Once on each computer.</strong> A reminder shows once; change its time to be reminded again. Ticked tasks give none.</li>
 <li><strong>In a browser,</strong> it is a browser notification once you allow them, and a message inside Margin until then.</li>

@@ -119,8 +119,8 @@ export async function exportPdf(note: Note) {
   const body = await buildBody(note, { math: true, inlineImages: false })
   target.replaceChildren(...body.childNodes)
   await Promise.all([...target.querySelectorAll('img')].map((img) => img.decode().catch(() => {})))
-  // The desktop app writes the PDF straight to a file you choose.
-  if (desktop) {
+  // A desktop app that can writes the PDF straight to a file you choose; otherwise the print dialog does it.
+  if (desktop?.savePdf) {
     try {
       return await desktop.savePdf(safeName(note))
     } finally {

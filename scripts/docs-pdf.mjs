@@ -1,8 +1,10 @@
 // Makes the printable copies of the guides that ship with the installer: `npm run docs:pdf`.
-// Run by Electron, which prints each docs/*.html page to a PDF. The result is build/Documentation/,
-// holding an HTML and a PDF copy of each guide; it is generated, not checked in.
-import { app, BrowserWindow, nativeTheme } from 'electron'
+// Headless Chrome (or Chromium) prints each docs/*.html page to a PDF, driven over the DevTools protocol with Node's
+// own WebSocket, so nothing else is installed for it. CHROME points at another browser binary. The result is
+// build/Documentation/, holding an HTML and a PDF copy of each guide; it is generated, not checked in.
+import { spawn } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -17,30 +19,112 @@ const GUIDES = [
   ['specification', 'Margin Specification'],
 ]
 
-app.dock?.hide()
-app.whenReady().then(async () => {
-  // Paper is light, whatever the computer is set to.
-  nativeTheme.themeSource = 'light'
+function chrome() {
+  const candidates = [
+    process.env.CHROME,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ]
+  const found = candidates.find((c) => c && fs.existsSync(c))
+  if (!found) {
+    console.error('No Chrome or Chromium found for printing the guides. Install one, or set CHROME to its path.')
+    process.exit(1)
+  }
+  return found
+}
+
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'margin-docs-'))
+const browser = spawn(chrome(), ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+// The profile folder goes once Chrome has stopped writing to it.
+const cleanup = async () => {
+  const stopped = new Promise((resolve) => browser.once('exit', resolve))
+  browser.kill()
+  await stopped
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 })
+}
+
+// Chrome says where its DevTools endpoint is on stderr.
+const wsUrl = await new Promise((resolve, reject) => {
+  let err = ''
+  browser.stderr.on('data', (d) => {
+    err += d
+    const m = /DevTools listening on (ws:\/\/\S+)/.exec(err)
+    if (m) resolve(m[1])
+  })
+  browser.on('exit', () => reject(new Error(`Chrome stopped:\n${err}`)))
+  setTimeout(() => reject(new Error('Chrome did not start')), 20000)
+})
+
+const ws = new WebSocket(wsUrl)
+await new Promise((resolve) => ws.addEventListener('open', resolve, { once: true }))
+let nextId = 0
+const waiting = new Map()
+const listeners = new Set()
+ws.addEventListener('message', (e) => {
+  const msg = JSON.parse(e.data)
+  if (msg.id && waiting.has(msg.id)) {
+    const { resolve, reject } = waiting.get(msg.id)
+    waiting.delete(msg.id)
+    msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result)
+  } else if (msg.method) listeners.forEach((f) => f(msg))
+})
+const send = (method, params = {}, sessionId) =>
+  new Promise((resolve, reject) => {
+    const id = ++nextId
+    waiting.set(id, { resolve, reject })
+    ws.send(JSON.stringify({ id, method, params, sessionId }))
+  })
+
+try {
   fs.rmSync(out, { recursive: true, force: true })
   fs.mkdirSync(out, { recursive: true })
-  const win = new BrowserWindow({ show: false, width: 900, height: 1100 })
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
+  await send('Page.enable', {}, sessionId)
+  // Paper is light, whatever the computer is set to.
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] }, sessionId)
   for (const [page, name] of GUIDES) {
     const source = path.join(root, 'docs', `${page}.html`)
     // The copy stands alone in a folder, so the links to the other guides point at their new names.
     let html = fs.readFileSync(source, 'utf8')
     for (const [other, otherName] of GUIDES) html = html.replaceAll(`href="${other}.html`, `href="${encodeURI(otherName)}.html`)
     fs.writeFileSync(path.join(out, `${name}.html`), html)
-    await win.loadURL(pathToFileURL(source).href)
-    const pdf = await win.webContents.printToPDF({
-      pageSize: 'A4',
-      printBackground: true,
-      margins: { top: 0.7, bottom: 0.7, left: 0.7, right: 0.7 },
-      displayHeaderFooter: true,
-      headerTemplate: '<span></span>',
-      footerTemplate: `<div style="width:100%;font:8px -apple-system,Helvetica,sans-serif;color:#888;padding:0 0.7in;display:flex;justify-content:space-between"><span>${name}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+    const loaded = new Promise((resolve) => {
+      const f = (msg) => {
+        if (msg.method !== 'Page.loadEventFired' || msg.sessionId !== sessionId) return
+        listeners.delete(f)
+        resolve()
+      }
+      listeners.add(f)
     })
+    await send('Page.navigate', { url: pathToFileURL(source).href }, sessionId)
+    await loaded
+    const inch = 0.7
+    const { data } = await send(
+      'Page.printToPDF',
+      {
+        paperWidth: 8.27,
+        paperHeight: 11.69,
+        printBackground: true,
+        marginTop: inch,
+        marginBottom: inch,
+        marginLeft: inch,
+        marginRight: inch,
+        displayHeaderFooter: true,
+        headerTemplate: '<span></span>',
+        footerTemplate: `<div style="width:100%;font:8px -apple-system,Helvetica,sans-serif;color:#888;padding:0 0.7in;display:flex;justify-content:space-between"><span>${name}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+      },
+      sessionId,
+    )
+    const pdf = Buffer.from(data, 'base64')
     fs.writeFileSync(path.join(out, `${name}.pdf`), pdf)
     console.log(`build/Documentation/${name}.pdf  ${(pdf.length / 1024).toFixed(0)} KB`)
   }
-  app.quit()
-})
+} finally {
+  ws.close()
+  await cleanup()
+}

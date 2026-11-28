@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { fontCss } from '../store'
+import { desktop } from '../desktop'
 import { cx } from '../lib/util'
 
 // Checked for availability when the browser cannot list installed fonts itself.
@@ -34,8 +35,16 @@ let cached: string[] | null = null
 async function installedFonts(): Promise<string[]> {
   if (cached) return cached
   let families: string[] = []
+  // The desktop app asks the system for the installed fonts.
+  if (desktop?.fonts) {
+    try {
+      families = (await desktop.fonts()).filter((f) => !f.startsWith('.'))
+    } catch {
+      /* fall back to the browser's list, then to probing */
+    }
+  }
   const query = (window as unknown as { queryLocalFonts?: () => Promise<{ family: string }[]> }).queryLocalFonts
-  if (query) {
+  if (query && !families.length) {
     try {
       families = [...new Set((await query.call(window)).map((f) => f.family))].filter((f) => !f.startsWith('.'))
     } catch {

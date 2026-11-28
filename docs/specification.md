@@ -54,7 +54,7 @@ Non-goals: collaboration, mobile apps, plugins, encryption, publishing.
   2. A web front end that loads every note into memory at start, renders all views, and saves through the API.
   3. A desktop shell that starts the server in-process, shows the front end in a window, and adds native menus, a folder picker, PDF saving and a global hotkey.
 - **Ports:** the browser version listens on 4321. The desktop app uses 43117, or the next free port.
-- The reference implementation uses Node with Express, React with TypeScript, CodeMirror 6, markdown-it, KaTeX, highlight.js, MiniSearch and Electron. Any stack that meets this specification is acceptable. All libraries must be permissively licensed; no AGPL or GPL dependencies.
+- The reference implementation uses Rust (axum) for the server, React with TypeScript, CodeMirror 6, markdown-it, KaTeX, highlight.js, MiniSearch and Tauri 2 for the desktop shell. Any stack that meets this specification is acceptable. All libraries must be permissively licensed; no AGPL or GPL dependencies.
 
 ### 2.1 Server API
 

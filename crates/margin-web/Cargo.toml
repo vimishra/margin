@@ -1,0 +1,10 @@
+[package]
+name = "margin-web"
+version = "1.56.2"
+edition = "2021"
+license = "MIT"
+description = "Margin in the browser: the local server on its own"
+
+[dependencies]
+margin-server = { path = "../margin-server" }
+tokio = { version = "1", features = ["full"] }

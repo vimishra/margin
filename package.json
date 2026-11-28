@@ -5,23 +5,23 @@
   "type": "module",
   "description": "Margin — a fast, local-first markdown note-taking app",
   "scripts": {
-    "dev": "node server/index.mjs --dev",
+    "dev": "node scripts/dev.mjs",
     "build": "vite build",
-    "start": "vite build && node server/index.mjs",
-    "serve": "node server/index.mjs",
+    "start": "vite build && cargo run --release -p margin-web",
+    "serve": "cargo run --release -p margin-web",
     "typecheck": "tsc --noEmit",
-    "app": "vite build && node scripts/brand-dev-app.mjs && electron .",
-    "app:pack": "vite build && electron-builder --dir",
-    "app:dist": "vite build && npm run docs:pdf && electron-builder",
+    "app": "vite build && cargo run --release -p margin-desktop",
+    "app:pack": "vite build && tauri build --bundles app",
+    "app:dist": "vite build && npm run docs:pdf && tauri build --target aarch64-apple-darwin --bundles app && sh scripts/make-dmg.sh",
     "docs": "node scripts/build-docs.mjs",
-    "docs:pdf": "node scripts/build-docs.mjs && electron scripts/docs-pdf.mjs",
+    "docs:pdf": "node scripts/build-docs.mjs && node scripts/docs-pdf.mjs",
     "test:tasks": "node scripts/task-fixtures.mjs --check && python3 tools/test_margin_tasks.py",
-    "test:triage": "node scripts/triage-check.mjs"
+    "test:triage": "node scripts/triage-check.mjs",
+    "test:server": "cargo test --workspace && node tests/server/parity.mjs",
+    "seed": "node scripts/seed-json.mjs"
   },
   "dependencies": {
     "@lezer/markdown": "^1.8.1",
-    "express": "^4.21.0",
-    "js-yaml": "^4.1.0",
     "markdown-it-footnote": "^4.0.0",
     "markdown-it-mark": "^4.0.0"
   },
@@ -35,6 +35,8 @@
     "@codemirror/state": "^6.4.1",
     "@codemirror/view": "^6.33.0",
     "@lezer/highlight": "^1.2.1",
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/cli": "^2.12.6",
     "@types/diff": "^5.2.2",
     "@types/markdown-it": "^14.1.2",
     "@types/markdown-it-footnote": "^3.0.4",
@@ -44,9 +46,8 @@
     "@vscode/markdown-it-katex": "^1.1.0",
     "diff": "^7.0.0",
     "dompurify": "^3.1.6",
-    "electron": "^44.5.1",
-    "electron-builder": "^26.15.3",
     "highlight.js": "^11.10.0",
+    "js-yaml": "^4.1.0",
     "katex": "^0.16.11",
     "lucide-react": "^0.447.0",
     "markdown-it": "^14.1.0",
@@ -58,111 +59,7 @@
     "vite": "^5.4.8",
     "zustand": "^4.5.5"
   },
-  "main": "electron/main.mjs",
   "productName": "Margin",
   "author": "Vikas Mishra",
-  "desktopName": "margin.desktop",
-  "build": {
-    "appId": "org.vikasmishra.margin",
-    "productName": "Margin",
-    "files": [
-      "dist/**",
-      "server/**",
-      "electron/**",
-      "docs/*.html",
-      "build/icon.png",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "tools/margin_tasks.py",
-        "to": "tools/margin_tasks.py"
-      },
-      {
-        "from": "tools/check_note.py",
-        "to": "tools/check_note.py"
-      },
-      {
-        "from": "build/Documentation",
-        "to": "Documentation"
-      },
-      {
-        "from": "themes",
-        "to": "themes",
-        "filter": [
-          "*.theme"
-        ]
-      }
-    ],
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "mac": {
-      "identity": "-",
-      "category": "public.app-category.productivity",
-      "target": [
-        "dmg",
-        "zip"
-      ]
-    },
-    "dmg": {
-      "window": {
-        "width": 540,
-        "height": 520
-      },
-      "contents": [
-        {
-          "x": 130,
-          "y": 190
-        },
-        {
-          "x": 410,
-          "y": 190,
-          "type": "link",
-          "path": "/Applications"
-        },
-        {
-          "x": 270,
-          "y": 380,
-          "type": "dir",
-          "path": "build/Documentation"
-        }
-      ]
-    },
-    "deb": {
-      "depends": [
-        "libgtk-3-0",
-        "libnotify4",
-        "libnss3",
-        "libxss1",
-        "libxtst6",
-        "xdg-utils",
-        "libatspi2.0-0",
-        "libuuid1",
-        "libsecret-1-0",
-        "libasound2 | libasound2t64",
-        "libgbm1",
-        "libdrm2"
-      ]
-    },
-    "linux": {
-      "category": "Office",
-      "syncDesktopName": true,
-      "executableName": "margin",
-      "icon": "build/icons",
-      "maintainer": "Vikas Mishra <vikas.mishra@hey.com>",
-      "synopsis": "Local-first markdown notes and tasks",
-      "description": "A note-taking app where every note is a plain markdown file in a folder, with tasks, a journal and daily notes.",
-      "target": [
-        "AppImage",
-        "deb"
-      ]
-    },
-    "win": {
-      "target": [
-        "nsis"
-      ]
-    }
-  }
+  "desktopName": "margin.desktop"
 }

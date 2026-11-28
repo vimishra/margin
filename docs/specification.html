@@ -118,7 +118,7 @@ mark.find-hit.current{background:#ffab2e}
 </ol>
 </li>
 <li><strong>Ports:</strong> the browser version listens on 4321. The desktop app uses 43117, or the next free port.</li>
-<li>The reference implementation uses Node with Express, React with TypeScript, CodeMirror 6, markdown-it, KaTeX, highlight.js, MiniSearch and Electron. Any stack that meets this specification is acceptable. All libraries must be permissively licensed; no AGPL or GPL dependencies.</li>
+<li>The reference implementation uses Rust (axum) for the server, React with TypeScript, CodeMirror 6, markdown-it, KaTeX, highlight.js, MiniSearch and Tauri 2 for the desktop shell. Any stack that meets this specification is acceptable. All libraries must be permissively licensed; no AGPL or GPL dependencies.</li>
 </ul>
 <h3 id="21-server-api">2.1 Server API</h3>
 <p>All bodies are JSON unless noted.</p>

@@ -38,6 +38,23 @@ jobs:
 
       - run: npm ci
 
+      - name: Rust for the target
+        run: |
+          case "${{ inputs.arch || 'arm64' }}" in
+            arm64) echo "TARGET=aarch64-apple-darwin" >> "$GITHUB_ENV" ;;
+            x64) echo "TARGET=x86_64-apple-darwin" >> "$GITHUB_ENV" ;;
+            *) echo "TARGET=universal-apple-darwin" >> "$GITHUB_ENV"; rustup target add x86_64-apple-darwin ;;
+          esac
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-mac-${{ inputs.arch || 'arm64' }}-${{ hashFiles('Cargo.lock') }}
+
       # The version being built, from package.json: in the download's name and on the run's summary page.
       - name: Read the version
         id: version
@@ -46,37 +63,33 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "### Margin $v from \`${{ github.ref_name }}\` (${{ inputs.arch || 'arm64' }})" >> "$GITHUB_STEP_SUMMARY"
 
-      # There is no Apple developer certificate: the app is signed ad hoc ("identity": "-" in package.json),
-      # as the installers built at home are.
+      # There is no Apple developer certificate: the app is signed ad hoc ("signingIdentity": "-" in
+      # src-tauri/tauri.conf.json), as the installers built at home are. The printable guides are printed by the
+      # runner's Chrome.
       - name: Build the .dmg
-        run: npx vite build && npm run docs:pdf && npx electron-builder --mac dmg --${{ inputs.arch || 'arm64' }} --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx vite build && npm run docs:pdf && npx tauri build --target "$TARGET" --bundles app && ARCH=${{ inputs.arch || 'arm64' }} sh scripts/make-dmg.sh
 
       # Start the built app once against an empty notes folder and its own profile, so it cannot touch anything
-      # else, and check it shows its window: MARGIN_CAPTURE saves a picture of it and quits. The runner is Apple
-      # silicon, so an Intel-only build is not started.
+      # else; MARGIN_SMOKE makes it print what the page reported once it had drawn itself, and quit. The runner is
+      # Apple silicon, so an Intel-only build is not started.
       - name: Start-up test
         if: ${{ (inputs.arch || 'arm64') != 'x64' }}
         run: |
-          app=$(ls -d release/mac*/Margin.app | head -1)
+          app=$(ls -d target/*/release/bundle/macos/Margin.app | head -1)
           built=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
           echo "Built $app, version $built"
           test "$built" = "${{ steps.version.outputs.version }}"
           mkdir -p "$RUNNER_TEMP/vault" "$RUNNER_TEMP/profile"
-          VAULT_DIR="$RUNNER_TEMP/vault" MARGIN_CAPTURE="$RUNNER_TEMP/start-up.png" "$app/Contents/MacOS/Margin" --user-data-dir="$RUNNER_TEMP/profile" &
-          pid=$!
-          for i in $(seq 90); do kill -0 $pid 2>/dev/null || break; sleep 1; done
-          kill $pid 2>/dev/null || true
-          test -s "$RUNNER_TEMP/start-up.png"
-          echo "The app started and showed its window; starter notes written: $(ls "$RUNNER_TEMP/vault" | wc -l | tr -d ' ')" >> "$GITHUB_STEP_SUMMARY"
+          VAULT_DIR="$RUNNER_TEMP/vault" MARGIN_PROFILE="$RUNNER_TEMP/profile" MARGIN_SMOKE=1 timeout 90 "$app/Contents/MacOS/margin" | tee "$RUNNER_TEMP/start-up.txt"
+          grep -q "MARGIN_SMOKE ok" "$RUNNER_TEMP/start-up.txt"
+          echo "The app started and drew its page; starter notes written: $(ls "$RUNNER_TEMP/vault" | wc -l | tr -d ' ')" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Keep the start-up picture
+      - name: Keep the start-up output
         if: ${{ always() && (inputs.arch || 'arm64') != 'x64' }}
         uses: actions/upload-artifact@v7
         with:
           name: start-up-run${{ github.run_number }}
-          path: ${{ runner.temp }}/start-up.png
+          path: ${{ runner.temp }}/start-up.txt
           if-no-files-found: ignore
           retention-days: 14
 
@@ -131,5 +144,5 @@ jobs:
             echo "Notes and settings are kept when installing over an earlier version. \`margin_tasks.py\`, the command-line tool, is attached on its own as well."
           } > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
-          gh release create "$tag" "$dmg" tools/margin_tasks.py --target "$GITHUB_SHA" --title "Margin $v" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" "$dmg" tools/margin_tasks.py tools/check_note.py --target "$GITHUB_SHA" --title "Margin $v" --notes-file "$RUNNER_TEMP/notes.md"
           echo "Published [$tag](https://github.com/${{ github.repository }}/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"

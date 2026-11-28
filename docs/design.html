@@ -89,11 +89,11 @@ mark.find-hit.current{background:#ffab2e}
 <li><strong>One codebase.</strong> The desktop app is the web app in a window, not a second implementation.</li>
 </ol>
 <h2 id="the-pieces">The pieces</h2>
-<pre><code>┌──────────────────────────── Desktop shell (electron/) ───────────────────────────┐
-│  window, menu bar, right-click menu, folder picker, PDF save, global hotkey      │
+<pre><code>┌─────────────────────────── Desktop shell (src-tauri/) ───────────────────────────┐
+│  window, menu bar, right-click menu, folder picker, print, global hotkey         │
 │                                                                                  │
-│  ┌────────────── Web app (src/) ──────────────┐      ┌──── Server (server/) ───┐ │
-│  │  React views                               │ HTTP │  Express on 127.0.0.1   │ │
+│  ┌────────────── Web app (src/) ──────────────┐      ┌─── Server (crates/) ────┐ │
+│  │  React views                               │ HTTP │  Rust, on 127.0.0.1     │ │
 │  │  store.ts: all notes in memory, autosave   │◄────►│  reads and writes files │ │
 │  │  CodeMirror editor with live preview       │ JSON │  history, trash, import │ │
 │  └────────────────────────────────────────────┘      └────────────┬────────────┘ │
@@ -101,7 +101,7 @@ mark.find-hit.current{background:#ffab2e}
                                                                     ▼
                                                     vault/  (markdown files on disk)
 </code></pre>
-<p><strong>Server</strong> (<code>server/index.mjs</code>, about 500 lines). A small Express app bound to <code>127.0.0.1</code>. It is the only thing that touches the notes folder. It scans the folder into memory, serves it as JSON, writes changes back, keeps version snapshots, moves deleted notes to the trash, stores attachments and runs the Obsidian import (<code>server/obsidian.mjs</code>).</p>
+<p><strong>Server</strong> (<code>crates/margin-server</code>, Rust: axum and tokio). Bound to <code>127.0.0.1</code>, it is the only thing that touches the notes folder. It scans the folder into memory (reading files in parallel), serves it as JSON, writes changes back, keeps version snapshots, moves deleted notes to the trash, stores attachments and runs the Obsidian import (<code>obsidian.rs</code>). The built page, the guides and Margin's example themes are compiled into it, so one file serves everything. Front matter is written exactly as the Node server of Margin 1.x wrote it (<code>yaml.rs</code>, a port of the parts of js-yaml 4 that front matter uses, checked against 3,400 recorded cases), so a note is never rewritten just because the program that saves it changed; <code>tests/server/parity.mjs</code> runs the same requests against both servers and compares the answers and the files. <code>crates/margin-web</code> runs it on its own for the browser; the desktop app runs it in-process.</p>
 <p><strong>Web app</strong> (<code>src/</code>). React and TypeScript, built with Vite.</p>
 <ul>
 <li><code>store.ts</code> holds every note in memory (Zustand) along with settings, tabs and panes. It owns autosave and routing.</li>
@@ -139,10 +139,10 @@ mark.find-hit.current{background:#ffab2e}
 </tr>
 </tbody>
 </table></div><p><strong>Installing on another Mac</strong> (<code>scripts/install-latest.sh</code>, installed as <code>~/.local/bin/margin-update</code>). Downloads the Apple-silicon <code>.dmg</code> of the newest (or a named) release with <code>gh</code>, or with <code>curl</code> and a read-only token in <code>~/.config/margin/github-token</code>; neither sets the quarantine attribute a browser adds, so Gatekeeper does not block the ad hoc signed app. It quits Margin, copies <code>Margin.app</code> out of the mounted image with <code>ditto</code>, and reads the release JSON with <code>plutil</code>, so it needs nothing beyond macOS. <code>MARGIN_APPS</code> and <code>MARGIN_SELF_COPY</code> point it at scratch folders for testing.</p>
-<p><strong>Printable guides.</strong> <code>npm run docs:pdf</code> (<code>scripts/docs-pdf.mjs</code>, run by Electron) prints each <code>docs/*.html</code> page to a PDF and puts an HTML and a PDF copy of every guide in <code>build/Documentation/</code>, which is generated and not checked in. The installer shows that folder in its window (<code>build.dmg.contents</code> in <code>package.json</code>) and the app carries it in <code>Resources/Documentation</code>, which Help → Printable Guides… opens. It must be run before <code>electron-builder</code>, which stops if the folder is missing.</p>
+<p><strong>Printable guides.</strong> <code>npm run docs:pdf</code> (<code>scripts/docs-pdf.mjs</code>) prints each <code>docs/*.html</code> page to a PDF with headless Chrome, driven over the DevTools protocol with Node's own WebSocket, and puts an HTML and a PDF copy of every guide in <code>build/Documentation/</code>, which is generated and not checked in. The installer carries that folder beside the app (<code>scripts/make-dmg.sh</code>) and the app carries it in <code>Resources/Documentation</code>, which Help → Printable Guides… opens. It must be run before <code>tauri build</code>, which stops if the folder is missing.</p>
 <p><strong>Note checker</strong> (<code>tools/check_note.py</code>). A read-only Python script for a note that will not open: it reports encoding problems, odd characters, long lines, unclosed code blocks and comments, deep nesting, wide tables, and other notes with the same id, as counts and line numbers only, never the text, so its output can be shared. Shipped in <code>Resources/tools</code> beside <code>margin-tasks</code>.</p>
 <p><strong>Command-line tool</strong> (<code>tools/margin_tasks.py</code>). A single Python file, standard library only, that lists tasks by reading the notes folder directly. It never writes. It re-implements the task rules of <code>lib/tasks.ts</code>, and <code>tests/task-cases.json</code> holds cases that both must satisfy (<code>npm run test:tasks</code>). It is packaged into the app's <code>Resources/tools</code>, and Help → Command-Line Tool… links it into <code>~/.local/bin</code> as <code>margin-tasks</code>: a folder the user owns, so the app never needs administrator rights.</p>
-<p><strong>Desktop shell</strong> (<code>electron/</code>). Starts the server inside the app, opens a window on it, and adds what a browser cannot: a menu bar, a native right-click menu, a folder picker, direct PDF saving and the keys that work from any app (Quick task and Quick capture: <code>GLOBAL_DEFAULTS</code> in <code>main.mjs</code>, overridden by <code>globalKeys</code> in the app's own <code>config.json</code>, set in Settings → Shortcuts). <code>preload.cjs</code> is the narrow bridge the page uses to reach those.</p>
+<p><strong>Desktop shell</strong> (<code>src-tauri/</code>, Tauri 2). Starts the server inside the app, opens a window on it in the system's own web view (WKWebView with Core Text on a Mac, WebKitGTK on Linux), and adds what a browser cannot: a menu bar, a native right-click menu (built from what the page says is under the pointer), a folder picker, printing and the keys that work from any app (Quick task and Quick capture: <code>global_defaults</code> in <code>main.rs</code>, overridden by <code>globalKeys</code> in the app's own <code>config.json</code>, set in Settings → Shortcuts). It uses the same app folder as the Electron app did (<code>~/Library/Application Support/Margin</code>), so the notes folder, history and trash carry over, and on first start it reads the Electron app's local storage (<code>legacy.rs</code>) so the page's settings come across. <code>src/desktop.ts</code> is the bridge the page uses to reach those; every command it may call is declared in <code>build.rs</code> and allowed in <code>capabilities/default.json</code>. On a Chromebook it asks GTK for X11 and turns off GPU buffers, which Crostini lacks.</p>
 <h2 id="how-data-flows">How data flows</h2>
 <h3 id="starting-up">Starting up</h3>
 <ol>
@@ -239,9 +239,9 @@ Each canvas card is markdown too.
 <td>Two notes with one title are ambiguous to a link; a rename rewrites links</td>
 </tr>
 <tr>
-<td>Electron over Tauri</td>
-<td>The server is Node, and the editor is only tested in Chromium</td>
-<td>A large download</td>
+<td>Tauri over Electron</td>
+<td>A 23 MB installer instead of 250 MB, start-up in about half a second, text drawn by the system's own engine</td>
+<td>The page runs in WebKit, not Chromium, so it is tested in both; no spelling suggestions in the right-click menu; PDF export goes through the print dialog</td>
 </tr>
 <tr>
 <td>Settings in the browser's storage</td>
@@ -264,7 +264,7 @@ Each canvas card is markdown too.
 <tbody>
 <tr>
 <td>How a note is read, written or renamed</td>
-<td><code>server/index.mjs</code></td>
+<td><code>crates/margin-server/src/core.rs</code> (<code>to_record</code>, <code>serialize</code>, <code>update_note</code>); front matter in <code>yaml.rs</code></td>
 </tr>
 <tr>
 <td>What a new setting does</td>
@@ -288,7 +288,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>The guides' HTML pages, their find bar (⌘F)</td>
-<td><code>scripts/build-docs.mjs</code> (<code>npm run docs</code>): the page template, its styles and the find script; Edit → Find… in <code>electron/main.mjs</code> calls <code>window.marginFind</code> when a guide window is in front, and otherwise sends <code>find</code> to the main window (<code>findHere</code> in <code>App.tsx</code>)</td>
+<td><code>scripts/build-docs.mjs</code> (<code>npm run docs</code>): the page template, its styles and the find script; Edit → Find… in <code>src-tauri/src/menu.rs</code> calls <code>window.marginFind</code> when a guide window is in front, and otherwise sends <code>find</code> to the main window (<code>findHere</code> in <code>App.tsx</code>)</td>
 </tr>
 <tr>
 <td>Quick capture and Quick task</td>
@@ -308,7 +308,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>The keys that work from any app</td>
-<td><code>GLOBAL_DEFAULTS</code> and <code>registerGlobalKeys</code> in <code>electron/main.mjs</code>; the settings rows are <code>GlobalKeyEditor</code> in <code>components/SettingsModal.tsx</code></td>
+<td><code>global_defaults</code> and <code>register_global_keys</code> in <code>src-tauri/src/main.rs</code>; the settings rows are <code>GlobalKeyEditor</code> in <code>components/SettingsModal.tsx</code></td>
 </tr>
 <tr>
 <td>Tag suggestions under a title</td>
@@ -316,7 +316,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>Recently deleted (the trash)</td>
-<td><code>listTrash</code>, <code>restoreTrash</code>, <code>removeTrash</code>, <code>trashFile</code> and <code>moveFile</code> in <code>server/index.mjs</code> (<code>/api/trash…</code>); the page in <code>components/TrashView.tsx</code>; <code>restoreFromTrash</code> and <code>refreshTrash</code> in <code>store.ts</code></td>
+<td><code>list_trash</code>, <code>restore_trash</code>, <code>remove_trash</code>, <code>trash_file</code> and <code>move_file</code> in <code>crates/margin-server/src/core.rs</code> (<code>/api/trash…</code>); the page in <code>components/TrashView.tsx</code>; <code>restoreFromTrash</code> and <code>refreshTrash</code> in <code>store.ts</code></td>
 </tr>
 <tr>
 <td>Saving safely: versions, refused saves, atomic writes, outside changes</td>
@@ -324,7 +324,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>The triage note</td>
-<td>The setting <code>triage.note</code> in <code>.margin/config.json</code> (<code>cleanNotePath</code>, <code>reloadConfig</code> in <code>server/index.mjs</code>; <code>triage</code> in the store, <code>setTriageNote</code>, <code>triageNote</code>, <code>hiddenTaskNotes</code>, <code>isProtectedNote</code>); its archive <code>triage.archive</code> (<code>triageArchiveNote</code>, <code>triagePaths</code> and <code>useHiddenTaskNotes</code> in <code>store.ts</code>, which every task list uses; <code>isProtectedNote</code> covers both, <code>isTriageNoteId</code> only the triage note; <code>TriageArchiveRow</code> in Settings; <code>read_notes</code> in <code>tools/margin_tasks.py</code>; a case in <code>tests/task-cases.json</code>); left out by <code>allTasks(…, hidden)</code> in <code>lib/tasks.ts</code> and <code>read_notes</code> in <code>tools/margin_tasks.py</code>; ticks there skip <code>afterTick</code> (<code>editorNote</code> facet in <code>lists.ts</code>, <code>Preview</code>'s <code>noteId</code>, <code>updateTask</code>); archiving skips it (<code>src/archive.ts</code>); the row <code>TriageNoteRow</code> in Settings → Triage</td>
+<td>The setting <code>triage.note</code> in <code>.margin/config.json</code> (<code>clean_note_path</code>, <code>reload_config</code> in <code>crates/margin-server/src/core.rs</code>; <code>triage</code> in the store, <code>setTriageNote</code>, <code>triageNote</code>, <code>hiddenTaskNotes</code>, <code>isProtectedNote</code>); its archive <code>triage.archive</code> (<code>triageArchiveNote</code>, <code>triagePaths</code> and <code>useHiddenTaskNotes</code> in <code>store.ts</code>, which every task list uses; <code>isProtectedNote</code> covers both, <code>isTriageNoteId</code> only the triage note; <code>TriageArchiveRow</code> in Settings; <code>read_notes</code> in <code>tools/margin_tasks.py</code>; a case in <code>tests/task-cases.json</code>); left out by <code>allTasks(…, hidden)</code> in <code>lib/tasks.ts</code> and <code>read_notes</code> in <code>tools/margin_tasks.py</code>; ticks there skip <code>afterTick</code> (<code>editorNote</code> facet in <code>lists.ts</code>, <code>Preview</code>'s <code>noteId</code>, <code>updateTask</code>); archiving skips it (<code>src/archive.ts</code>); the row <code>TriageNoteRow</code> in Settings → Triage</td>
 </tr>
 <tr>
 <td>The Triage view</td>
@@ -336,11 +336,11 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>Colour themes (Bear's format) and paragraph spacing</td>
-<td>Server: <code>server/themes.mjs</code> (Bear's themes read from the Bear app, <code>MARGIN_BEAR_THEMES</code> for tests; <code>.margin/themes/*.theme</code> in the notes folder; a theme's <code>base theme</code> merged in on import). Reading and mapping: <code>src/lib/themes.ts</code> (<code>themeValue</code> follows <code>$</code> references, <code>themeVars</code> → CSS variables, <code>isDarkTheme</code>). Applying: <code>applyColorTheme</code> in <code>applyAppearance()</code> (<code>store.ts</code>; settings <code>themeLight</code>, <code>themeDark</code>, <code>paragraphSpacing</code>; state <code>colorThemes</code>, <code>loadThemes</code>). Rules under <code>:root[data-color-theme]</code> and the paragraph spacing at the end of <code>styles.css</code>. The gallery: <code>components/ThemeGallery.tsx</code> (<code>ThemeCard</code> draws a theme as a small page; opened by `ui({ themeGallery: 'light'</td>
+<td>Server: <code>crates/margin-server/src/themes.rs</code> (Bear's themes read from the Bear app, <code>MARGIN_BEAR_THEMES</code> for tests; <code>.margin/themes/*.theme</code> in the notes folder; a theme's <code>base theme</code> merged in on import). Reading and mapping: <code>src/lib/themes.ts</code> (<code>themeValue</code> follows <code>$</code> references, <code>themeVars</code> → CSS variables, <code>isDarkTheme</code>). Applying: <code>applyColorTheme</code> in <code>applyAppearance()</code> (<code>store.ts</code>; settings <code>themeLight</code>, <code>themeDark</code>, <code>paragraphSpacing</code>; state <code>colorThemes</code>, <code>loadThemes</code>). Rules under <code>:root[data-color-theme]</code> and the paragraph spacing at the end of <code>styles.css</code>. The gallery: <code>components/ThemeGallery.tsx</code> (<code>ThemeCard</code> draws a theme as a small page; opened by `ui({ themeGallery: 'light'</td>
 </tr>
 <tr>
 <td>Tasks from Todoist</td>
-<td>The Todoist calls and the per-computer settings and token in <code>server/todoist.mjs</code> (<code>/api/todoist…</code>); the task lines in <code>lib/todoist.ts</code>; the checks, saving and closing in <code>src/todoist.ts</code> (started in <code>App.tsx</code>; <code>addToInbox</code> in <code>store.ts</code> saves at once); the settings rows <code>TodoistSettingsRows</code> in <code>components/SettingsModal.tsx</code>. Test against a stand-in server with <code>MARGIN_TODOIST_API</code>.</td>
+<td>The Todoist calls and the per-computer settings and token in <code>crates/margin-server/src/todoist.rs</code> (<code>/api/todoist…</code>); the task lines in <code>lib/todoist.ts</code>; the checks, saving and closing in <code>src/todoist.ts</code> (started in <code>App.tsx</code>; <code>addToInbox</code> in <code>store.ts</code> saves at once); the settings rows <code>TodoistSettingsRows</code> in <code>components/SettingsModal.tsx</code>. Test against a stand-in server with <code>MARGIN_TODOIST_API</code>.</td>
 </tr>
 <tr>
 <td>Cancelled tasks (<code>[-]</code>)</td>
@@ -352,7 +352,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>Reminders</td>
-<td><code>src/reminders.ts</code> (checks every 20 s, started in <code>App.tsx</code>); the notification in <code>electron/main.mjs</code> (<code>notify</code> IPC) and <code>preload.cjs</code>; <code>@remind</code> is read in <code>lib/tasks.ts</code> (<code>parseRemind</code> for words) and <code>tools/margin_tasks.py</code></td>
+<td><code>src/reminders.ts</code> (checks every 20 s, started in <code>App.tsx</code>); the notification in <code>src-tauri/src/platform.rs</code> (the <code>notify</code> command); <code>@remind</code> is read in <code>lib/tasks.ts</code> (<code>parseRemind</code> for words) and <code>tools/margin_tasks.py</code></td>
 </tr>
 <tr>
 <td>Tasks blocks (<code>```tasks</code>)</td>
@@ -384,7 +384,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>Properties under the title</td>
-<td><code>components/Properties.tsx</code>; on the server, <code>publicNote</code> (<code>properties</code>) and <code>cleanProperties</code> in the note PUT handler of <code>server/index.mjs</code> (stored as the record's <code>extra</code>)</td>
+<td><code>components/Properties.tsx</code>; on the server, <code>publicNote</code> (<code>properties</code>) and <code>clean_properties</code> in <code>update_note</code> in <code>crates/margin-server/src/core.rs</code> (stored as the record's <code>extra</code>)</td>
 </tr>
 <tr>
 <td>The status bar</td>
@@ -400,7 +400,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>The menu bar or right-click menu</td>
-<td><code>electron/main.mjs</code></td>
+<td><code>src-tauri/src/menu.rs</code>; what the page reports under the pointer in <code>src/desktop.ts</code></td>
 </tr>
 <tr>
 <td>Colours, spacing, fonts</td>
@@ -408,7 +408,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>The starter notes</td>
-<td><code>server/seed.mjs</code></td>
+<td><code>scripts/seed-notes.mjs</code>, then <code>npm run seed</code> writes <code>crates/margin-server/seed.json</code></td>
 </tr>
 </tbody>
 </table></div><p>Adding a setting takes four steps: add it to the <code>Settings</code> type, give it a default, use it where it matters, add a row in <code>SettingsModal.tsx</code>. The settings search picks the row up automatically.</p>
@@ -417,7 +417,7 @@ Each canvas card is markdown too.
 <pre><code class="language-bash">npm install
 npm run dev
 </code></pre>
-<p><code>npm run dev</code> serves the app at <a href="http://localhost:4321">http://localhost:4321</a> and reloads the page as files change. Changes under <code>server/</code> or <code>electron/</code> need a restart.</p>
+<p><code>npm run dev</code> serves the app at <a href="http://localhost:4321">http://localhost:4321</a> and reloads the page as files change. Vite passes <code>/api</code>, <code>/files</code> and <code>/docs</code> to the Rust server one port up (<code>scripts/dev.mjs</code>). Changes under <code>crates/</code> or <code>src-tauri/</code> need a restart.</p>
 <p>Use a throwaway notes folder while developing, so tests never touch real notes:</p>
 <pre><code class="language-bash">VAULT_DIR=/tmp/margin-test npm run dev
 </code></pre>

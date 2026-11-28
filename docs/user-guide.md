@@ -608,7 +608,7 @@ A small bar at the bottom right of a note shows how many tasks are open in it ("
 
 ### Right-click and the Format menu
 
-In the desktop app, right-clicking a task (or a selection of tasks) puts what you can do to it at the top of the menu: **Mark as Done** (or Not Done), **Cancel Task** (or Reopen), **Move to Today**, **When…**, **Due Date…** and **Change Priority**. They act on the task you clicked, not wherever the cursor was, and on every selected task when you click inside a selection. Right-clicking in a note also offers spelling suggestions, Cut, Copy and Paste, Look Up, "Search Notes for…", and Format, Paragraph and Insert menus. Right-clicking a link offers Open, Open to the Side and Copy Link.
+In the desktop app, right-clicking a task (or a selection of tasks) puts what you can do to it at the top of the menu: **Mark as Done** (or Not Done), **Cancel Task** (or Reopen), **Move to Today**, **When…**, **Due Date…** and **Change Priority**. They act on the task you clicked, not wherever the cursor was, and on every selected task when you click inside a selection. Right-clicking in a note also offers Cut, Copy and Paste, "Search Notes for…" (right-clicking a word selects it), and Format, Paragraph and Insert menus. Misspelt words are underlined as you type; the right-click menu does not list suggestions. Right-clicking a link offers Open, Open to the Side and Copy Link.
 
 The same commands are in the menu bar under **Format**, for the note you are editing, in one list with no submenus. Lines divide it into groups:
 
@@ -938,7 +938,7 @@ Everything you delete waits in **Recently deleted**, in the sidebar under Scratc
 **Export** (the download button on a note):
 
 - **Markdown**, **Web page (.html)** and **Word (.doc)** save a file.
-- **PDF** saves directly in the desktop app; in a browser it opens the print dialog.
+- **PDF** opens the print dialog, with only the note on the page: choose **Save as PDF** (on a Mac, at the bottom left; on Linux, **Print to File**).
 - **Copy for Google Docs** copies the formatted note; paste it into a new document.
 
 ## Importing from Obsidian
@@ -1104,7 +1104,7 @@ Add `@remind(…)` to a task, and Margin shows a notification at that time:
 
 Type `@remind(` and then a day and time in words, such as `fri 2pm`, `tomorrow 9:30`, `14:00` (today) or `next monday` (at 9:00), and pick the suggestion; or use **/Remind me**. In Quick task you can type the words and leave them: they become a date and time when it saves.
 
-- **In the desktop app** it is a system notification with the task's text, its time and its note. Click it to bring Margin forward with the task's note open, the cursor at the end of the task. The first one may make macOS ask whether Margin can show notifications.
+- **In the desktop app** it is a system notification with the task's text, its time and its note. Clicking it does not open the note; the task is in Today or wherever its dates put it. The first one may make macOS ask whether notifications may be shown.
 - **Margin has to be running.** It does not need its window open: closing the window keeps the app running and the reminders coming. If Margin was not running at the time, the reminder shows when it next starts, if that is within a day.
 - **Once on each computer.** A reminder shows once; change its time to be reminded again. Ticked tasks give none.
 - **In a browser,** it is a browser notification once you allow them, and a message inside Margin until then.

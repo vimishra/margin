@@ -13,3 +13,8 @@ vault
 
 # Python byte-code from running the command-line tool or its tests
 __pycache__/
+
+# Rust builds, Tauri's generated schemas, and conformance reports
+target/
+src-tauri/gen/
+conformance-report/

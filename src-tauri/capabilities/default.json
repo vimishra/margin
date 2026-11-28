@@ -1,0 +1,38 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What Margin's own pages (served by its built-in server on this computer) may ask the app to do.",
+  "windows": [
+    "main",
+    "guide"
+  ],
+  "remote": {
+    "urls": [
+      "http://127.0.0.1:*",
+      "http://localhost:*"
+    ]
+  },
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:event:default",
+    "allow-page-ready",
+    "allow-set-shortcuts",
+    "allow-global-keys-get",
+    "allow-global-keys-set",
+    "allow-choose-folder",
+    "allow-choose-vault",
+    "allow-reveal-vault",
+    "allow-reveal-file",
+    "allow-open-in-editor",
+    "allow-print-page",
+    "allow-accent-color",
+    "allow-fonts",
+    "allow-notify",
+    "allow-open-external",
+    "allow-open-doc",
+    "allow-legacy-storage",
+    "allow-context-menu"
+  ]
+}

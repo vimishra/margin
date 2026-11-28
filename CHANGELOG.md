@@ -2,6 +2,28 @@
 
 What changed in each released version of Margin. Installers are on the [releases page](https://github.com/vimishra/margin/releases).
 
+## Unreleased: the Tauri rebuild (branch `tauri`)
+
+Margin rebuilt on the stack in `IMPLEMENTATION_SPEC.md`: a Rust server and a Tauri desktop shell around the same React front end. Not released; Electron 1.56.x stays the released line until this is merged.
+
+### Changed
+
+- **The desktop app is Tauri, not Electron.** The installer is 23 MB instead of about 250 MB, and the window shows a page in about half a second. Text is drawn by the system's own engine (Core Text through WKWebView on a Mac, WebKitGTK on Linux).
+- **The server is Rust** (axum), for both the desktop app and the browser version (`margin-web`). It writes notes exactly as the Node server did, so files are not rewritten by the change; a test compares the two servers request by request.
+- **Settings come across.** On first start the app reads the Electron app's saved settings (tabs, theme, shortcuts, saved filters and the rest), and uses the same notes folder, version history and trash.
+- **Export as PDF** opens the print dialog (choose Save as PDF) instead of a save dialog.
+- **The printable guides** are printed with headless Chrome instead of Electron.
+
+### Not carried over
+
+- Spelling suggestions in the right-click menu (misspellings are still underlined), and Look Up.
+- Clicking a reminder's notification does not open its note.
+- Swiping between notes on a trackpad, and the mouse's back and forward buttons.
+
+### Added
+
+- **A conformance suite** (`conformance/`): 101 checks of the behaviour the specification describes (files, the browser version, `margin-tasks`), plus speed against the brief's budgets and screens to compare by eye. It runs against any build made from the specification.
+
 ## 1.56.2 (2026-11-26)
 
 ### Fixed
