@@ -10,7 +10,7 @@
     "start": "vite build && cargo run --release -p margin-web",
     "serve": "cargo run --release -p margin-web",
     "typecheck": "tsc --noEmit",
-    "app": "vite build && mkdir -p build/Documentation && cargo run --release -p margin-desktop",
+    "app": "vite build && cargo run --release -p margin-desktop",
     "app:pack": "vite build && npm run docs:pdf && tauri build --target aarch64-apple-darwin --bundles app",
     "app:dist": "vite build && npm run docs:pdf && tauri build --target aarch64-apple-darwin --bundles app && sh scripts/make-dmg.sh",
     "docs": "node scripts/build-docs.mjs",
