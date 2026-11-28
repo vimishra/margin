@@ -253,14 +253,31 @@ function build(math: boolean): MarkdownIt {
 const withMath = build(true)
 const plain = build(false)
 
+// Every sanitizing call uses the same settings, so they are set once: given with each call, DOMPurify reads and
+// copies them every time, which was most of the cost of drawing a long task list.
+DOMPurify.setConfig({ ADD_ATTR: ['target'] })
+
+/** Inline HTML of short texts already drawn (task rows ask for the same texts again on every list switch). */
+const inlineCache = new Map<string, string>()
+
 export function renderMarkdown(src: string, env: RenderEnv = {}, opts: { math?: boolean } = {}): string {
   const html = (opts.math === false ? plain : withMath).render(src, env)
-  return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] })
+  return DOMPurify.sanitize(html)
 }
 
 /** Inline markdown only (no paragraphs), for table cells. */
 export function renderInline(src: string, env: RenderEnv = {}): string {
-  return DOMPurify.sanitize(withMath.renderInline(src, env), { ADD_ATTR: ['target'] })
+  // Only plain calls are kept: a resolver can give a different answer each time. The short-link switch changes
+  // the result, so it is part of the key.
+  const key = env.resolve ? null : `${shortLinks.on ? 1 : 0}${src}`
+  const known = key === null ? undefined : inlineCache.get(key)
+  if (known !== undefined) return known
+  const html = DOMPurify.sanitize(withMath.renderInline(src, env))
+  if (key !== null) {
+    if (inlineCache.size >= 20000) inlineCache.clear()
+    inlineCache.set(key, html)
+  }
+  return html
 }
 
 export interface Heading {

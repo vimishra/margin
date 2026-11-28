@@ -61,6 +61,7 @@ import { noteDropProps } from '../taskDrag'
 import type { Route } from '../types'
 import { tagCounts } from '../lib/links'
 import { TASK_FILTERS, allTasks, isToday, selectTasks, type TaskFilter, type TaskView } from '../lib/tasks'
+import { SETTLE_MS, useSettled } from '../useSettled'
 import { parseTriage, runTasks } from '../lib/triage'
 import { ALT, MOD, cx, displayTitle, firstWeekday, local, today, tagStyle } from '../lib/util'
 import { NoteIcon, noteMenu } from './bits'
@@ -124,10 +125,12 @@ export function Sidebar() {
   const inboxLimit = useStore((s) => s.settings.inboxLimit ?? 10)
   const taskView = route.name === 'tasks' ? route.view : undefined
   // Lists shown under Tasks: the ones from Things, Overdue while anything is, then the filters saved from the Tasks view.
+  // Counted again once typing pauses, not on every key (counting goes through every task of every note).
+  const counted = useSettled(notes, SETTLE_MS)
   const { dueNow, taskLists } = useMemo(() => {
-    const all = allTasks(notes, templatesFolder, inboxFolder, hiddenNotes)
+    const all = allTasks(counted, templatesFolder, inboxFolder, hiddenNotes)
     const weekStart = weekSetting === 'sunday' ? 0 : weekSetting === 'monday' ? 1 : firstWeekday()
-    const count = (v: Pick<TaskView, 'filter' | 'query' | 'source'>) => selectTasks(all, notes, v, weekStart).length
+    const count = (v: Pick<TaskView, 'filter' | 'query' | 'source'>) => selectTasks(all, counted, v, weekStart).length
     const builtIn = (['inbox', 'today', 'upcoming', 'anytime', 'someday', 'done', 'overdue'] as TaskFilter[])
       .map((f) => {
         const [, label, title] = TASK_FILTERS.find(([x]) => x === f)!
@@ -143,7 +146,7 @@ export function Sidebar() {
     const saved = taskViews.map((v) => ({ id: `s:${v.id}`, label: v.name, title: 'Saved filter. Right-click to rename or delete.', count: count(v), warn: false, over: false, savedId: v.id as string | undefined }))
     // As in Things, the number beside Tasks is what is in Today, which includes anything overdue.
     return { dueNow: all.filter((t) => isToday(t)).length, taskLists: [...builtIn, ...saved] }
-  }, [notes, templatesFolder, inboxFolder, taskViews, weekSetting, hiddenNotes, todayLimit, anytimeLimit, inboxLimit])
+  }, [counted, templatesFolder, inboxFolder, taskViews, weekSetting, hiddenNotes, todayLimit, anytimeLimit, inboxLimit])
   // Open suggestions in the newest run of the triage note; null when no triage note is set.
   const triageOpen = useMemo(() => {
     if (!triagePath) return null

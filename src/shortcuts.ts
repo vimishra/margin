@@ -81,6 +81,7 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   { id: 'fold', label: 'Fold (again: fold the section around it)', group: 'In a note', web: 'Mod+Alt+Up' },
   { id: 'unfold', label: 'Unfold', group: 'In a note', web: 'Mod+Alt+Down' },
   { id: 'foldAll', label: 'Fold all', group: 'In a note', web: '' },
+  { id: 'dayTasks', label: 'Fold or unfold Tasks for this day (under a daily note)', group: 'In a note', web: 'Alt+Y', desktop: 'Mod+Shift+Y' },
   { id: 'unfoldAll', label: 'Unfold all', group: 'In a note', web: '' },
   { id: 'foldBelow', label: 'Fold below this level', group: 'In a note', web: '' },
   { id: 'extract', label: 'Extract to a new note', group: 'In a note', web: '' },

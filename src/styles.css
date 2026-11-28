@@ -730,10 +730,10 @@ button.chip:hover,
   height: 30px;
   padding: 0 6px 0 10px;
   border-radius: 8px;
-  max-width: 200px;
-  /* Wide enough to read a few words of the title; past that the row scrolls (and the count button lists them all). */
-  min-width: 120px;
-  color: var(--text-3);
+  max-width: 240px;
+  /* Wide enough to read the title's first words; past that the row scrolls (and the count button lists them all). */
+  min-width: 160px;
+  color: var(--text-2);
   cursor: default;
   flex: 0 1 auto;
 }
@@ -760,7 +760,7 @@ button.chip:hover,
   display: inline-flex;
   padding: 3px;
   border-radius: 5px;
-  color: var(--text-4);
+  color: var(--text-3);
   opacity: 0;
 }
 .tab:hover .tab-close,
@@ -1943,6 +1943,37 @@ input[type='checkbox'].box-cancelled {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent-text) 35%, transparent);
   text-underline-offset: 3px;
+}
+/* A link on a task's line ([Chat](…), [Email](…)): a pill with an arrow, as in the Triage view. The editor marks it
+   (cm-task-link, off the cursor's line); read mode, exports and task rows find it inside a task item. */
+.cm-live .cm-link-text.cm-task-link,
+.md li.task-list-item > a:not(.wikilink):not(.hashtag):not(.shortlink),
+.md li.task-list-item > p > a:not(.wikilink):not(.hashtag):not(.shortlink),
+.task-text a:not(.wikilink):not(.hashtag):not(.shortlink) {
+  display: inline-block;
+  padding: 0 0.6em 0 1.55em;
+  border-radius: 999px;
+  background: var(--hover) var(--task-link-icon) no-repeat 0.5em 50% / 0.8em;
+  color: var(--accent-text) !important;
+  font-size: 0.85em;
+  line-height: 1.6;
+  text-decoration: none !important;
+  white-space: nowrap;
+  vertical-align: 0.05em;
+  cursor: pointer;
+}
+.cm-live .cm-link-text.cm-task-link *,
+.cm-live .cm-link-text.cm-task-link:hover {
+  text-decoration: none !important;
+}
+.cm-live .cm-link-text.cm-task-link:hover,
+.md li.task-list-item > a:not(.wikilink):not(.hashtag):not(.shortlink):hover,
+.task-text a:not(.wikilink):not(.hashtag):not(.shortlink):hover {
+  background-color: var(--active);
+}
+:root {
+  /* The arrow of the link pills (Lucide's external-link), drawn in the accent text colour of each look. */
+  --task-link-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");
 }
 .cm-embed {
   position: relative;
@@ -5353,12 +5384,16 @@ body {
   font-size: 13px;
 }
 
-/* Tabs and the note's header bar */
+/* Tabs and the note's header bar: a compact row. On a Mac with the sidebar hidden the window's buttons sit in it,
+   so it keeps the height they are centred in (main.rs places them). */
 .tabbar {
-  height: 44px;
+  height: 36px;
+}
+.desktop-darwin .app.no-sidebar .tabbar:not(.side) {
+  height: 42px;
 }
 .tab {
-  height: 32px;
+  height: 28px;
 }
 .tab-title {
   font-size: 14px;
@@ -5780,6 +5815,8 @@ kbd {
    circle, a heading's icon and each task's checkbox centred in one column (as wide as the checkbox); and the
    project's name, the heading's text and each task's text starting in the next. Sizes follow the note text size. */
 .task-group.project {
+  /* Projects, their headings and tasks sit in from the area's name above them, as in Things. */
+  --pg-indent: 24px;
   --pg-gutter: 22px;
   --pg-icon: var(--doc-size);
   --pg-gap: 12px;
@@ -5789,12 +5826,16 @@ kbd {
   margin-left: calc((var(--pg-icon) - 15px) / 2);
   margin-right: calc((var(--pg-icon) - 15px) / 2 + var(--pg-gap) - 8px);
 }
+.task-group.project > header {
+  margin-left: var(--pg-indent);
+}
 .task-group.project .task-subhead {
-  margin-left: calc(var(--pg-gutter) + (var(--pg-icon) - 14px) / 2);
+  margin-left: calc(var(--pg-indent) + var(--pg-gutter) + (var(--pg-icon) - 14px) / 2);
   gap: calc((var(--pg-icon) - 14px) / 2 + var(--pg-gap));
 }
 .task-group.project .task {
   padding-left: calc(8px + var(--pg-gutter));
+  margin-left: calc(var(--pg-indent) - 8px);
   gap: var(--pg-gap);
 }
 .task-group.project .task > input[type='checkbox'] {

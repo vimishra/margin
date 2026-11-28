@@ -95,7 +95,16 @@ export function watchFocus(): () => void {
     open = now
   }
   check()
-  return useStore.subscribe((s, prev) => {
-    if (s.notes !== prev.notes || s.settings.focusTag !== prev.settings.focusTag) check()
+  // Checked once changes pause, not on every key typed: it goes through every task of every note. A tick is one
+  // change, so its prompt still comes within a moment.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const stop = useStore.subscribe((s, prev) => {
+    if (s.notes === prev.notes && s.settings.focusTag === prev.settings.focusTag) return
+    clearTimeout(timer)
+    timer = setTimeout(check, 300)
   })
+  return () => {
+    clearTimeout(timer)
+    stop()
+  }
 }

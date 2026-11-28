@@ -11,7 +11,7 @@ import { TableWidget, parseTable, tableActions } from './tableWidget'
 import { isearchState, setMatches } from './isearch'
 import { resolver } from '../lib/links'
 import { ui, useStore } from '../store'
-import { TASK_TOKENS, lineDoneChanges, shortDate } from '../lib/tasks'
+import { TASK_LINE, TASK_TOKENS, lineDoneChanges, shortDate } from '../lib/tasks'
 import { shortLinkHref, shortLinkPattern, shortLinks } from '../lib/shortlinks'
 import { today } from '../lib/util'
 import { dispatchTick, editorNote } from './lists'
@@ -410,7 +410,13 @@ function build(state: EditorState, follow: (t: string, side?: boolean, anchor?: 
   /** The cursor or selection is on one of the lines spanned by [from, to]. */
   const onLines = (from: number, to: number) => touches(doc.lineAt(from).from, doc.lineAt(to).to)
 
-  const tree = ensureSyntaxTree(state, doc.length, 40) ?? syntaxTree(state)
+  // Parsed now only up to a little past the cursor (what is on screen); CodeMirror parses the rest in the
+  // background and the field is built again as it does. Waiting for all of a long note slowed opening it. When the
+  // cursor jumps past what is parsed so far (to the end of a long note just opened), the parse there gets the time
+  // it needs, so the lines on screen are not shown unformatted for a moment.
+  const upto = Math.min(doc.length, Math.max(...sel.map((r) => r.head)) + 20_000)
+  const behind = syntaxTree(state).length < Math.max(...sel.map((r) => r.head))
+  const tree = ensureSyntaxTree(state, upto, behind ? 300 : 40) ?? syntaxTree(state)
   const now = today()
 
   // Ranges whose inner syntax must be left alone: code, and things rendered as a single widget.
@@ -698,8 +704,12 @@ function build(state: EditorState, follow: (t: string, side?: boolean, anchor?: 
         // Only inline links: [text](url)
         if (marks.length >= 4 && url && text[marks[1].to] === '(') {
           const href = text.slice(url.from, url.to)
-          out.push(Decoration.mark({ class: 'cm-link-text', attributes: { title: href, 'data-href': href } }).range(marks[0].to, marks[1].from))
-          if (!onLines(from, to)) out.push(hide.range(marks[0].from, marks[0].to), hide.range(marks[1].from, to))
+          const shown = !onLines(from, to)
+          // On a task's own line a link (where it came from: [Chat](…), [Email](…)) shows as a small pill, as in
+          // the Triage view; elsewhere it is a link in the sentence. On the cursor's line it is shown as typed.
+          const pill = shown && TASK_LINE.test(doc.lineAt(from).text)
+          out.push(Decoration.mark({ class: pill ? 'cm-link-text cm-task-link' : 'cm-link-text', attributes: { title: href, 'data-href': href } }).range(marks[0].to, marks[1].from))
+          if (shown) out.push(hide.range(marks[0].from, marks[0].to), hide.range(marks[1].from, to))
         }
         return
       }

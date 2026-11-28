@@ -7,6 +7,7 @@ import { headings } from '../lib/markdown'
 import { splitContent } from '../lib/canvas'
 import { displayTitle, relTime, wordCount } from '../lib/util'
 import { followLink } from './Preview'
+import { SETTLE_MS, useSettled } from '../useSettled'
 
 function Section({ title, count, children, startOpen = true, hue, icon }: { title: string; count?: number; children: React.ReactNode; startOpen?: boolean; hue?: number; icon?: React.ReactNode }) {
   const [open, setOpen] = useState(startOpen)
@@ -52,8 +53,10 @@ function Mentioned({ line, title }: { line: string; title: string }) {
   )
 }
 
-export function RightPane({ note }: { note: Note }) {
-  const notes = useStore((s) => s.notes)
+export function RightPane({ note: live }: { note: Note }) {
+  // Worked out again once typing pauses, not on every key: finding mentions reads every note. Another note at once.
+  const note = useSettled(live, SETTLE_MS, live.id)
+  const notes = useSettled(useStore((s) => s.notes), SETTLE_MS, live.id)
   const vault = useStore((s) => s.vault)
   const links = useMemo(() => backlinks(notes, note), [notes, note])
   const mentions = useMemo(() => unlinkedMentions(notes, note), [notes, note])

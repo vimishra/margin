@@ -606,7 +606,7 @@ Hover over a row to change its kind (the value is converted where it can be) or 
 
 ### The status bar
 
-A small bar at the bottom right of a note shows how many tasks are open in it ("All tasks done" once none are; hover for how many are done and cancelled), its words and characters, and a reading time for longer notes. Select some text and it shows the words and characters in the selection instead. Words are counted in the text as it reads: link targets, markdown marks, task details and block ids are left out. Turn it off in Settings → Appearance → Status bar.
+A small bar at the bottom right of a note shows how many tasks are open in it ("All tasks done" once none are; hover for how many are done and cancelled), its words and characters, and a reading time for longer notes. Select some text and it shows the words and characters in the selection instead. Words are counted in the text as it reads: link targets, markdown marks, task details and block ids are left out. While you type, the counts (like the side panel and the task counts in the sidebar) catch up a moment after you pause, so typing in a long note stays quick. Turn it off in Settings → Appearance → Status bar.
 
 ### Right-click and the Format menu
 
@@ -1114,7 +1114,7 @@ Type `@remind(` and then a day and time in words, such as `fri 2pm`, `tomorrow 9
 
 ### The Tasks view
 
-**Tasks** in the sidebar (⌘⇧T) gathers every checkbox from every note. Templates are left out.
+**Tasks** in the sidebar (⌘⇧T) gathers every checkbox from every note. Templates are left out. The heading names the list you are in (Anytime, Today…), with how many tasks it shows and what belongs in it. A list of thousands of tasks shows its first rows at once and fills in the rest straight after.
 
 - **Lists** across the top: first the ones from Things, Inbox, Today, Upcoming, Anytime, Someday and Logbook; then Overdue, This week, Next 30 days, No date and All open. Each shows its count (except the Logbook). Keys 1 to 6 pick the Things lists in that order; 7 is Overdue, 8 This week, 9 No date and 0 All open.
 - **Narrow down** with the box: words match the task or its note's title, `#atlas` needs that tag, `p2` needs that priority or higher (P1 and P2). The tag chips below do the same with a click.
@@ -1298,7 +1298,7 @@ The lines under a task go with it, and it takes the indent of the list it lands 
 
 ### Tasks in the daily note
 
-A daily note shows a **Tasks for this day** panel listing tasks from other notes that are due or planned for that date. Today's note also lists what is overdue, and, under **From earlier days**, tasks planned for an earlier day that are still open. The panel is a view: nothing is copied into the daily note's file, and ticking a task there ticks it in its own note. On a canvas day the panel starts folded in the top-left corner.
+A daily note shows a **Tasks for this day** panel listing tasks from other notes that are due or planned for that date. Today's note also lists what is overdue, and, under **From earlier days**, tasks planned for an earlier day that are still open. The panel is a view: nothing is copied into the daily note's file, and ticking a task there ticks it in its own note. On a canvas day the panel starts folded in the top-left corner. Click its heading, or press **⇧⌘Y** (Alt+Y in a browser; ⌘K "Fold or unfold Tasks for this day"), to fold or unfold it; it stays the way you leave it.
 
 ### Tasks from the command line
 
@@ -1402,7 +1402,9 @@ Page width is measured in characters per line, and applies to notes, the journal
 
 ### Colour themes from Bear
 
-Margin can use Bear's colour themes: Red Graphite, Charcoal, Solarized, Nord, Dracula, Gruvbox, Tokyo Night, Everforest, Catppuccin, Rosé Pine, Shibuya and the rest.
+**Margin's default themes are Things and Things Dark,** built into Margin, so they work on any computer, with or without Bear. They follow the Obsidian theme "Things" (after the Things 3 app): a white page with a soft grey-blue sidebar, or a blue-black page in dark; a calm blue accent and links, green tags and yellow highlights. Headings are coloured by level from one cool family: deep blue, blue, steel blue, teal and slate (lighter in dark). A colour you set for a heading in Settings → Text styles still wins. Choose **None** in the gallery for Margin's own colours, or any other theme; built-in themes have no × to remove them. If you had no theme chosen, Margin switched to these once; a theme you had picked stays.
+
+Margin can also use Bear's colour themes: Red Graphite, Charcoal, Solarized, Nord, Dracula, Gruvbox, Tokyo Night, Everforest, Catppuccin, Rosé Pine, Shibuya and the rest.
 
 1. **Open the gallery.** Settings → Appearance → *Colour theme* shows what is chosen for light (☀) and for dark (☾); click either. Or ⌘K → *Choose a colour theme…*. The gallery opens beside your note (Settings closes), so you see each theme on the note itself.
 2. **Choose one for light and one for dark.** The tabs *For light* and *For dark* each show their themes as small pages drawn in the theme's colours, with **None** (Margin's own colours, or the Bear style's) first. Click one and the note takes it at once; the tick shows the one in use. Margin uses the light or dark one to match the Theme setting (System, Light or Dark), so with System it switches with your Mac. While Margin looks light, the *For dark* tab says that its choice shows when it is dark.
@@ -1468,6 +1470,7 @@ Press **?** (or click **Shortcuts** at the bottom of the sidebar) for a window l
 | Nest / un-nest list item | Tab / ⇧Tab | same |
 | Move list item | ⌥↑ / ⌥↓ | same |
 | Fold or unfold here | ⌘' | ⌘' |
+| Fold or unfold Tasks for this day | ⇧⌘Y | ⌥Y |
 | Fold (again: the section around it) / unfold | ⌘⌥↑ / ⌘⌥↓ | same |
 | Cycle a section's folding (on a heading) | Tab | Tab |
 | Cycle the whole note's folding (on a heading) | ⇧Tab | ⇧Tab |

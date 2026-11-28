@@ -352,8 +352,6 @@ export const TASK_FILTERS: [TaskFilter, string, string][] = [
 export function matchesFilter(t: Task, filter: TaskFilter, weekStart: number, now = today()): boolean {
   if (filter === 'done') return t.done
   if (t.done) return false
-  const [from, to] = weekRange(now, weekStart)
-  const inRange = (d?: string) => !!d && d >= from && d <= to
   switch (filter) {
     case 'today':
       return isToday(t, now)
@@ -363,8 +361,11 @@ export function matchesFilter(t: Task, filter: TaskFilter, weekStart: number, no
       return !t.someday && !(t.scheduled && t.scheduled > now) && !inInbox(t)
     case 'someday':
       return t.someday
-    case 'week':
+    case 'week': {
+      const [from, to] = weekRange(now, weekStart)
+      const inRange = (d?: string) => !!d && d >= from && d <= to
       return inRange(t.due) || inRange(t.scheduled)
+    }
     case 'month': {
       const end = addDays(now, 30)
       return [t.due, t.scheduled].some((d) => !!d && d >= now && d <= end)
@@ -495,6 +496,10 @@ export function shortDate(date: string, now = today()): string {
   if (date === now) return 'Today'
   if (date === addDays(now, 1)) return 'Tomorrow'
   if (date === addDays(now, -1)) return 'Yesterday'
-  const d = parseYmd(date)
-  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', ...(date.slice(0, 4) === now.slice(0, 4) ? {} : { year: 'numeric' }) })
+  const withYear = date.slice(0, 4) !== now.slice(0, 4)
+  return (withYear ? WITH_YEAR : THIS_YEAR).format(parseYmd(date))
 }
+
+// Made once: toLocaleDateString builds a new formatter on every call, which shows in long task lists.
+const THIS_YEAR = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+const WITH_YEAR = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })

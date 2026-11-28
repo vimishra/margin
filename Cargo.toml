@@ -6,8 +6,11 @@ members = ["crates/margin-server", "crates/margin-web", "src-tauri"]
 [workspace.package]
 version = "1.57.0"
 
+# Quick to rebuild (npm run app, app:pack): a change to the page rebuilds the program in about 12 s rather than 42.
+# Installers (app:dist and the GitHub workflows) turn on whole-program optimisation with
+# CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1, for a program about 2 MB smaller.
 [profile.release]
 opt-level = 3
-lto = "thin"
-codegen-units = 1
+lto = false
+codegen-units = 16
 strip = true

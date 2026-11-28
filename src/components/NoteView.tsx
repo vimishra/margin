@@ -50,6 +50,7 @@ import { Editor, type EditorHandle } from './Editor'
 import { Preview, followLink } from './Preview'
 import { Properties } from './Properties'
 import { charCount, readableText, taskCounts, wordCount } from '../lib/stats'
+import { SETTLE_MS, useSettled } from '../useSettled'
 import { CanvasView } from './CanvasView'
 import { RightPane } from './RightPane'
 import { DayTasks } from './TasksView'
@@ -101,11 +102,13 @@ const n = (x: number) => x.toLocaleString()
  * The small bar at the bottom right of a note: its open tasks, words, characters and reading time; while text is
  * selected, the words and characters of the selection instead. It sits in the corner, not across the page.
  */
-function StatusBar({ page, selection }: { page: string; selection: string }) {
+function StatusBar({ page, selection, noteId }: { page: string; selection: string; noteId: string }) {
+  // Counted once typing pauses: reading a long note again on every key showed in how fast typing felt.
+  const counted = useSettled(page, SETTLE_MS, noteId)
   const stats = useMemo(() => {
-    const text = readableText(page)
-    return { words: wordCount(text), chars: charCount(text), tasks: taskCounts(page) }
-  }, [page])
+    const text = readableText(counted)
+    return { words: wordCount(text), chars: charCount(text), tasks: taskCounts(counted) }
+  }, [counted])
   const sel = useMemo(() => (selection ? readableText(selection) : ''), [selection])
   const { open, done, cancelled } = stats.tasks
   const total = open + done + cancelled
@@ -720,7 +723,7 @@ export function NoteView({ note, slot = 'main' }: { note: Note; slot?: 'main' | 
                 )}
               </div>
             </div>
-            {settings.statusBar !== false && <StatusBar page={page} selection={mode === 'read' ? '' : selection} />}
+            {settings.statusBar !== false && <StatusBar page={page} selection={mode === 'read' ? '' : selection} noteId={note.id} />}
           </div>
         )}
         {pane && !isSide && <RightPane note={note} />}

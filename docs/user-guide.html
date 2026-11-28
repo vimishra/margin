@@ -766,7 +766,7 @@ Daily/  Meetings/  Inbox/  Templates/  Scratch/  Assets/    managed by Margin
 </ul>
 <p>Hover over a row to change its kind (the value is converted where it can be) or to remove it with ×. <strong>Add property</strong> asks for a name. A note with no properties shows only a small <strong>+ Add property</strong> link. Margin's own fields (title, tags, created, status and the others it uses) are not listed; they are set elsewhere. Properties are written to the file, so other apps read them too.</p>
 <h3 id="the-status-bar">The status bar</h3>
-<p>A small bar at the bottom right of a note shows how many tasks are open in it (&quot;All tasks done&quot; once none are; hover for how many are done and cancelled), its words and characters, and a reading time for longer notes. Select some text and it shows the words and characters in the selection instead. Words are counted in the text as it reads: link targets, markdown marks, task details and block ids are left out. Turn it off in Settings → Appearance → Status bar.</p>
+<p>A small bar at the bottom right of a note shows how many tasks are open in it (&quot;All tasks done&quot; once none are; hover for how many are done and cancelled), its words and characters, and a reading time for longer notes. Select some text and it shows the words and characters in the selection instead. Words are counted in the text as it reads: link targets, markdown marks, task details and block ids are left out. While you type, the counts (like the side panel and the task counts in the sidebar) catch up a moment after you pause, so typing in a long note stays quick. Turn it off in Settings → Appearance → Status bar.</p>
 <h3 id="right-click-and-the-format-menu">Right-click and the Format menu</h3>
 <p>In the desktop app, right-clicking a task (or a selection of tasks) puts what you can do to it at the top of the menu: <strong>Mark as Done</strong> (or Not Done), <strong>Cancel Task</strong> (or Reopen), <strong>Move to Today</strong>, <strong>When…</strong>, <strong>Due Date…</strong> and <strong>Change Priority</strong>. They act on the task you clicked, not wherever the cursor was, and on every selected task when you click inside a selection. Right-clicking in a note also offers Cut, Copy and Paste, &quot;Search Notes for…&quot; (right-clicking a word selects it), and Format, Paragraph and Insert menus. Misspelt words are underlined as you type; the right-click menu does not list suggestions. Right-clicking a link offers Open, Open to the Side and Copy Link.</p>
 <p>The same commands are in the menu bar under <strong>Format</strong>, for the note you are editing, in one list with no submenus. Lines divide it into groups:</p>
@@ -1445,7 +1445,7 @@ Daily/  Meetings/  Inbox/  Templates/  Scratch/  Assets/    managed by Margin
 <li>A reminder does not change which lists the task is in; give it a planned day too if it should wait in Upcoming. In the Tasks view and tasks blocks it shows as a 🔔 chip with its day and time.</li>
 </ul>
 <h3 id="the-tasks-view">The Tasks view</h3>
-<p><strong>Tasks</strong> in the sidebar (⌘⇧T) gathers every checkbox from every note. Templates are left out.</p>
+<p><strong>Tasks</strong> in the sidebar (⌘⇧T) gathers every checkbox from every note. Templates are left out. The heading names the list you are in (Anytime, Today…), with how many tasks it shows and what belongs in it. A list of thousands of tasks shows its first rows at once and fills in the rest straight after.</p>
 <ul>
 <li><strong>Lists</strong> across the top: first the ones from Things, Inbox, Today, Upcoming, Anytime, Someday and Logbook; then Overdue, This week, Next 30 days, No date and All open. Each shows its count (except the Logbook). Keys 1 to 6 pick the Things lists in that order; 7 is Overdue, 8 This week, 9 No date and 0 All open.</li>
 <li><strong>Narrow down</strong> with the box: words match the task or its note's title, <code>#atlas</code> needs that tag, <code>p2</code> needs that priority or higher (P1 and P2). The tag chips below do the same with a click.</li>
@@ -1686,7 +1686,7 @@ today #atlas
 <li>A move within a note is one change, so ⌘Z puts it back; a move to another note shows <strong>Undo</strong>, and ⌘Z right afterwards undoes it too.</li>
 </ul>
 <h3 id="tasks-in-the-daily-note">Tasks in the daily note</h3>
-<p>A daily note shows a <strong>Tasks for this day</strong> panel listing tasks from other notes that are due or planned for that date. Today's note also lists what is overdue, and, under <strong>From earlier days</strong>, tasks planned for an earlier day that are still open. The panel is a view: nothing is copied into the daily note's file, and ticking a task there ticks it in its own note. On a canvas day the panel starts folded in the top-left corner.</p>
+<p>A daily note shows a <strong>Tasks for this day</strong> panel listing tasks from other notes that are due or planned for that date. Today's note also lists what is overdue, and, under <strong>From earlier days</strong>, tasks planned for an earlier day that are still open. The panel is a view: nothing is copied into the daily note's file, and ticking a task there ticks it in its own note. On a canvas day the panel starts folded in the top-left corner. Click its heading, or press <strong>⇧⌘Y</strong> (Alt+Y in a browser; ⌘K &quot;Fold or unfold Tasks for this day&quot;), to fold or unfold it; it stays the way you leave it.</p>
 <h3 id="tasks-from-the-command-line">Tasks from the command line</h3>
 <p><code>margin-tasks</code> lists your tasks in a terminal, for scripts and automation. It reads the notes folder directly, gives the same lists as the Tasks view, and never changes a note. It works whether or not Margin is running.</p>
 <p>It ships inside Margin and needs only Python 3.8 or newer: nothing else to install. To learn how it works inside, read <a href="margin-tasks-code.html">Reading margin_tasks.py</a>, a guided tour of its code.</p>
@@ -1861,7 +1861,8 @@ margin-tasks open --no-due --notebook Work --paths
 </table></div><p><strong>Text style colours</strong> have a light-theme and a dark-theme picker. Leave the dark one on Auto and it uses a lightened version of your light colour, so a dark heading colour stays readable on a dark background.</p>
 <p>Page width is measured in characters per line, and applies to notes, the journal, and the Tasks and Triage views alike. Settings are kept per app: the desktop app and a browser each have their own.</p>
 <h3 id="colour-themes-from-bear">Colour themes from Bear</h3>
-<p>Margin can use Bear's colour themes: Red Graphite, Charcoal, Solarized, Nord, Dracula, Gruvbox, Tokyo Night, Everforest, Catppuccin, Rosé Pine, Shibuya and the rest.</p>
+<p><strong>Margin's default themes are Things and Things Dark,</strong> built into Margin, so they work on any computer, with or without Bear. They follow the Obsidian theme &quot;Things&quot; (after the Things 3 app): a white page with a soft grey-blue sidebar, or a blue-black page in dark; a calm blue accent and links, green tags and yellow highlights. Headings are coloured by level from one cool family: deep blue, blue, steel blue, teal and slate (lighter in dark). A colour you set for a heading in Settings → Text styles still wins. Choose <strong>None</strong> in the gallery for Margin's own colours, or any other theme; built-in themes have no × to remove them. If you had no theme chosen, Margin switched to these once; a theme you had picked stays.</p>
+<p>Margin can also use Bear's colour themes: Red Graphite, Charcoal, Solarized, Nord, Dracula, Gruvbox, Tokyo Night, Everforest, Catppuccin, Rosé Pine, Shibuya and the rest.</p>
 <ol>
 <li><strong>Open the gallery.</strong> Settings → Appearance → <em>Colour theme</em> shows what is chosen for light (☀) and for dark (☾); click either. Or ⌘K → <em>Choose a colour theme…</em>. The gallery opens beside your note (Settings closes), so you see each theme on the note itself.</li>
 <li><strong>Choose one for light and one for dark.</strong> The tabs <em>For light</em> and <em>For dark</em> each show their themes as small pages drawn in the theme's colours, with <strong>None</strong> (Margin's own colours, or the Bear style's) first. Click one and the note takes it at once; the tick shows the one in use. Margin uses the light or dark one to match the Theme setting (System, Light or Dark), so with System it switches with your Mac. While Margin looks light, the <em>For dark</em> tab says that its choice shows when it is dark.</li>
@@ -2057,6 +2058,11 @@ margin-tasks open --no-due --notebook Work --paths
 <td>Fold or unfold here</td>
 <td>⌘'</td>
 <td>⌘'</td>
+</tr>
+<tr>
+<td>Fold or unfold Tasks for this day</td>
+<td>⇧⌘Y</td>
+<td>⌥Y</td>
 </tr>
 <tr>
 <td>Fold (again: the section around it) / unfold</td>

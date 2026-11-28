@@ -67,7 +67,7 @@ jobs:
       # src-tauri/tauri.conf.json), as the installers built at home are. The printable guides are printed by the
       # runner's Chrome.
       - name: Build the .dmg
-        run: npx vite build && npm run docs:pdf && npx tauri build --target "$TARGET" --bundles app && ARCH=${{ inputs.arch || 'arm64' }} sh scripts/make-dmg.sh
+        run: npx vite build && npm run docs:pdf && CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 npx tauri build --target "$TARGET" --bundles app && ARCH=${{ inputs.arch || 'arm64' }} sh scripts/make-dmg.sh
 
       # Start the built app once against an empty notes folder and its own profile, so it cannot touch anything
       # else; MARGIN_SMOKE makes it print what the page reported once it had drawn itself, and quit. The runner is

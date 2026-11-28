@@ -169,6 +169,7 @@ export function commands(): Command[] {
       { id: 'unfold', label: 'Unfold', icon: i(ChevronsUpDown), keywords: 'expand show section heading list', run: () => format('unfold') },
       { id: 'foldAll', label: 'Fold all sections and lists', icon: i(ChevronsDownUp), keywords: 'collapse everything outline overview', run: () => format('foldAll') },
       { id: 'unfoldAll', label: 'Unfold all', icon: i(ChevronsUpDown), keywords: 'expand everything show', run: () => format('unfoldAll') },
+      { id: 'dayTasks', label: 'Fold or unfold Tasks for this day', icon: i(ListChecks), keywords: 'collapse expand daily note panel due planned overdue', run: () => window.dispatchEvent(new CustomEvent('margin:dayTasks')) },
       { id: 'extract', label: 'Extract to a new note', icon: i(FilePlus2), keywords: 'refactor split selection section move out link', run: () => format('extract') },
       { id: 'moveSection', label: 'Move this section to another note…', icon: i(FolderInput), keywords: 'refactor heading section move', run: () => format('moveSection') },
       ...(note.type === 'note' ? [{ id: 'toNotebook', label: 'Turn this note into a notebook…', icon: i(FolderPlus), keywords: 'refactor split sections headings folder notebook', run: () => void turnIntoNotebook() }] : []),

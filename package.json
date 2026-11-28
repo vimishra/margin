@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "app": "vite build && cargo run --release -p margin-desktop",
     "app:pack": "vite build && npm run docs:pdf && tauri build --target aarch64-apple-darwin --bundles app",
-    "app:dist": "vite build && npm run docs:pdf && tauri build --target aarch64-apple-darwin --bundles app && sh scripts/make-dmg.sh",
+    "app:dist": "vite build && npm run docs:pdf && CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 tauri build --target aarch64-apple-darwin --bundles app && sh scripts/make-dmg.sh",
     "docs": "node scripts/build-docs.mjs",
     "docs:pdf": "node scripts/build-docs.mjs && node scripts/docs-pdf.mjs",
     "test": "node scripts/check-version.mjs && npm run typecheck && npm run test:tasks && npm run test:triage && cargo test --workspace",

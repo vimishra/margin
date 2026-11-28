@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { api, isConflict, type TriageConfig, type TriageRule } from './api'
 import { shortLinks } from './lib/shortlinks'
 import { THEME_VAR_NAMES, themeVars, type ColorTheme } from './lib/themes'
+import { withBuiltInThemes } from './lib/builtinThemes'
 import { afterTick } from './lib/repeat'
 import { addToTop3, takeUnfinishedTop3 } from './lib/top3'
 import { desktop } from './desktop'
@@ -187,8 +188,8 @@ export const DEFAULT_SETTINGS: Settings = {
   accent: 'sky',
   look: 'margin',
   statusBar: true,
-  themeLight: '',
-  themeDark: '',
+  themeLight: 'Things',
+  themeDark: 'Things Dark',
   paragraphSpacing: 0,
   font: 'system',
   codeFont: 'system',
@@ -447,6 +448,16 @@ function loadSettings(): Settings {
       local.set('settings', saved)
     }
   }
+  // "Things" and "Things Dark" became the default colour themes. A light or dark slot with no theme chosen gets
+  // them once; a theme picked on purpose stays, and choosing None afterwards sticks.
+  if (!local.get('thingsThemeDefault', false)) {
+    local.set('thingsThemeDefault', true)
+    if (Object.keys(saved).length) {
+      if (!saved.themeLight) saved.themeLight = 'Things'
+      if (!saved.themeDark) saved.themeDark = 'Things Dark'
+      local.set('settings', saved)
+    }
+  }
   const settings = { ...DEFAULT_SETTINGS, ...saved }
   // New notes no longer go to the Inbox notebook, which holds the tasks Inbox.
   if ((settings.newNoteFolder as string) === 'inbox') settings.newNoteFolder = 'current'
@@ -465,7 +476,7 @@ export const useStore = create<State>(() => ({
   attachmentsFolder: 'attachments',
   folderTags: {},
   triage: {},
-  colorThemes: [],
+  colorThemes: withBuiltInThemes([]),
   bearInstalled: false,
   notes: {},
   folders: [],
@@ -2269,9 +2280,11 @@ function applyColorTheme(dark: boolean) {
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v)
   const styles = get().settings.styles
   for (const [key] of STYLE_KEYS) {
-    if (!/^h\d$/.test(key) || !vars['--theme-heading']) continue
+    // The theme's colour for this heading level, else its one heading colour; a colour set in Text styles wins.
+    const color = /^h\d$/.test(key) ? vars[`--theme-${key}`] || vars['--theme-heading'] : ''
+    if (!color) continue
     const style = { ...DEFAULT_STYLES[key], ...styles?.[key] }
-    if (!styleColor(style, dark)) root.style.setProperty(`--${key}-color`, vars['--theme-heading'])
+    if (!styleColor(style, dark)) root.style.setProperty(`--${key}-color`, color)
   }
   if (!(styles?.h2 && styleColor(styles.h2, dark))) root.style.setProperty('--list-marker', vars['--theme-list-marker'])
 }
@@ -2280,7 +2293,7 @@ function applyColorTheme(dark: boolean) {
 export async function loadThemes() {
   try {
     const { themes, bear } = await api.themes()
-    set({ colorThemes: themes, bearInstalled: bear })
+    set({ colorThemes: withBuiltInThemes(themes), bearInstalled: bear })
     applyAppearance()
   } catch {
     /* an older server, or none: no themes */
@@ -2289,7 +2302,7 @@ export async function loadThemes() {
 
 /** Replace the list of themes after an import or removal, and apply the chosen one. */
 export function setColorThemes(themes: ColorTheme[]) {
-  set({ colorThemes: themes })
+  set({ colorThemes: withBuiltInThemes(themes) })
   applyAppearance()
 }
 

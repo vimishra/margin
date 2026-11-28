@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { AlignLeft, Archive, Bell, BookmarkPlus, Box, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, FileText, Flag, FolderInput, ListChecks, ListTree, MoreHorizontal, Repeat, Search, SquareCheck, SquareX, Star, Target, Users, CalendarPlus } from 'lucide-react'
 import type { Note } from '../types'
-import { deleteTaskView, go, openDatePicker, openFromClick, openMenu, openNoteAt, openSideAt, renameTaskView, rescheduleTasks, saveTaskView, ensureInboxNote, inboxNotebook, moveTasksToNote, ui, updateTask, updateTaskView, useHiddenTaskNotes, usePageWidthStyle, useStore, type MenuItem } from '../store'
+import { currentNote, deleteTaskView, go, openDatePicker, openFromClick, openMenu, openNoteAt, openSideAt, renameTaskView, rescheduleTasks, saveTaskView, ensureInboxNote, inboxNotebook, moveTasksToNote, ui, updateTask, updateTaskView, useHiddenTaskNotes, usePageWidthStyle, useStore, type MenuItem } from '../store'
 import { hint } from '../shortcuts'
 import { archiveEverywhere } from '../archive'
 import { toggleFocus } from '../focus'
@@ -71,6 +71,18 @@ function taskMenu(task: Task, row: Element): MenuItem[] {
 const priorityMenu = (task: Task): MenuItem[] =>
   [3, 2, 1, 0].map((p) => ({ label: p ? `${priorityLabel(p)}  ${PRIORITIES[p]}` : 'No priority', checked: task.priority === p, onSelect: () => updateTask(task, { raw: withDetails(task.raw, { priority: p }) }) }))
 
+/** How many rows of a list are drawn at first, and how many more at each step after (see `drawn`). */
+const FIRST_ROWS = 80
+const MORE_ROWS = 200
+
+/** A note's lines, split once per version of the note (a note is a new object whenever it changes). */
+const noteLines = new WeakMap<Note, string[]>()
+function linesOf(note: Note): string[] {
+  let lines = noteLines.get(note)
+  if (!lines) noteLines.set(note, (lines = note.content.split('\n')))
+  return lines
+}
+
 /**
  * A task's notes: the lines indented under it in its note, up to the first blank or less indented line, with the
  * common indent taken off. Tasks among them are left out, as they are listed on their own. Read from the note
@@ -78,7 +90,7 @@ const priorityMenu = (task: Task): MenuItem[] =>
  */
 export function taskNotes(note: Note | undefined, task: Task): string {
   if (!note) return ''
-  const lines = note.content.split('\n')
+  const lines = linesOf(note)
   const indentOf = (l: string) => /^\s*/.exec(l)![0].length
   const own = indentOf(lines[task.line] ?? '')
   const out: string[] = []
@@ -344,11 +356,14 @@ export function TasksView({ view }: { view?: string }) {
     [tasks, notes, source, weekStart, now],
   )
   const shown = useMemo(() => selectTasks(tasks, notes, { filter, query, source }, weekStart, now), [tasks, notes, filter, query, source, weekStart, now])
+  // The whole list before any typed words narrow it, for its tags; with none typed, that is the list shown.
+  const narrowed = !!query.trim()
+  const whole = useMemo(() => (narrowed ? selectTasks(tasks, notes, { filter, query: '', source }, weekStart, now) : null), [narrowed, tasks, notes, filter, source, weekStart, now])
   const tags = useMemo(() => {
     const count = new Map<string, number>()
-    for (const t of selectTasks(tasks, notes, { filter, query: '', source }, weekStart, now)) for (const tag of t.tags) count.set(tag, (count.get(tag) || 0) + 1)
+    for (const t of whole ?? shown) for (const tag of t.tags) count.set(tag, (count.get(tag) || 0) + 1)
     return [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12)
-  }, [tasks, notes, filter, source, weekStart, now])
+  }, [whole, shown])
 
   const groups = useMemo(() => {
     if (group === 'note') return projectGroups(shown, tasks, notes, settings)
@@ -379,6 +394,36 @@ export function TasksView({ view }: { view?: string }) {
   }, [groups, closed])
   const [active, setActive] = useState(0)
   const at = Math.min(active, rows.length - 1)
+  // A long list is drawn a part at a time: enough rows for the screen at once, the rest straight after in steps
+  // that leave the page free between them, so switching to a list of thousands shows it at once. Each list starts
+  // again from the first part; the keyboard moving past the drawn rows draws them all.
+  const listKey = `${view}|${filter}|${query}|${source}|${group}`
+  const [drawnFor, setDrawnFor] = useState(listKey)
+  const [limit, setLimit] = useState(FIRST_ROWS)
+  if (drawnFor !== listKey) {
+    setDrawnFor(listKey)
+    setLimit(FIRST_ROWS)
+  }
+  const drawn = at >= limit ? rows.length : limit
+  useEffect(() => {
+    if (drawn >= rows.length) return
+    // After the part already drawn is on the screen: the next frame, then the next task. A hidden window gets no
+    // frames, so a timer does it there.
+    let started = false
+    const more = () => {
+      if (started) return
+      started = true
+      setLimit((l) => Math.max(l, drawn) + MORE_ROWS)
+    }
+    let soon: ReturnType<typeof setTimeout> | undefined
+    const frame = requestAnimationFrame(() => (soon = setTimeout(more, 0)))
+    const fallback = setTimeout(more, 100)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(soon)
+      clearTimeout(fallback)
+    }
+  }, [drawn, rows.length])
   // Tasks whose notes are showing, by note and line.
   const [openNotes, setOpenNotes] = useState<Set<string>>(() => new Set())
   const notesKey = (t: Task) => `${t.noteId}:${t.line}`
@@ -411,8 +456,7 @@ export function TasksView({ view }: { view?: string }) {
   const hasTag = (tag: string) => query.toLowerCase().split(/\s+/).includes('#' + tag.toLowerCase())
   const toggleTag = (tag: string) =>
     setQuery((q) => (hasTag(tag) ? q.split(/\s+/).filter((w) => w.toLowerCase() !== '#' + tag.toLowerCase()).join(' ') : `${q.trim()} #${tag}`.trim()))
-  const overdue = counts.overdue
-
+  const listInfo = TASK_FILTERS.find(([f]) => f === filter)
   return (
     <div
       className="page"
@@ -463,13 +507,14 @@ export function TasksView({ view }: { view?: string }) {
             <ListChecks size={20} />
           </span>
           <div className="list-title">
-            <h1>{saved ? saved.name : 'Tasks'}</h1>
+            {/* The list's own name (Anytime, Today…), as Things heads each list; a saved filter shows its name. */}
+            <h1>{saved ? saved.name : (listInfo?.[1] ?? 'Tasks')}</h1>
             <p>
               {saved
                 ? `Saved filter · ${shown.length} task${shown.length === 1 ? '' : 's'}`
                 : filter === 'inbox'
                   ? `Tasks in the Inbox note (${inboxNotebook()} › Inbox) with no day yet · tasks with a day are in Today or Upcoming`
-                  : `${counts.open} open${overdue ? ` · ${overdue} overdue` : ''} · every checkbox in your notes`}
+                  : `${shown.length} task${shown.length === 1 ? '' : 's'}${listInfo ? ` · ${listInfo[2]}` : ''}`}
             </p>
           </div>
           {saved ? (
@@ -585,6 +630,7 @@ export function TasksView({ view }: { view?: string }) {
             </p>
           )}
           {groups.map(([key, g], gi) => {
+            if (starts[gi] >= drawn && gi > 0) return null
             const isClosed = closed[key]
             // Grouped by project, as in Things: each notebook (the area) as a heading over its projects.
             const byProject = group === 'note'
@@ -620,6 +666,7 @@ export function TasksView({ view }: { view?: string }) {
                 {!isClosed &&
                   g.tasks.map((t, n) => {
                     const i = starts[gi] + n
+                    if (i >= drawn) return null
                     const sub = g.sub?.(t)
                     return (
                       notes[t.noteId] && (
@@ -657,6 +704,13 @@ export function DayTasks({ note, floating = false }: { note: Note; floating?: bo
   // Over a canvas it starts folded away, so it does not cover the cards.
   const key = floating ? 'dayTasksOpenCanvas' : 'dayTasksOpen'
   const [open, setOpen] = useState(() => local.get(key, !floating))
+  const toggle = () => setOpen((o) => (local.set(key, !o), !o))
+  // The command (⇧⌘Y) folds or unfolds the panel of the note in front: the active pane's, or the Journal's day.
+  useEffect(() => {
+    const on = () => currentNote()?.id === note.id && toggle()
+    window.addEventListener('margin:dayTasks', on)
+    return () => window.removeEventListener('margin:dayTasks', on)
+  })
   const date = note.title
   const now = today()
   const { focus, due, late, carried } = useMemo(() => {
@@ -677,7 +731,7 @@ export function DayTasks({ note, floating = false }: { note: Note; floating?: bo
   const left = due.filter((t) => !t.done).length
   return (
     <section className="day-tasks">
-      <button className="day-tasks-head" onClick={() => (setOpen(!open), local.set(key, !open))}>
+      <button className="day-tasks-head" onClick={toggle}>
         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         <ListChecks size={14} /> Tasks for this day
         <span className="count">

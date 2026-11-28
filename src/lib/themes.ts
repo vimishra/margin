@@ -119,6 +119,12 @@ export function themeVars(t: ThemeFile): Record<string, string> {
     if (v) vars[`--syn-${ours}`] = v
   }
   vars['--syn-punct'] = mix(vars['--code'], 65, bg)
+  // A colour for each heading level: Margin's own addition to the format (editor.headers."h1 color" … "h5 color"),
+  // used by its built-in themes; a Bear theme has one colour for every heading ("text color").
+  for (let n = 1; n <= 5; n++) {
+    const v = c(`editor.headers.h${n} color`)
+    if (v) vars[`--theme-h${n}`] = v
+  }
   // The sidebar: its own page, text and selection.
   const sideBg = c('sidebar.background color') || bg
   const sideText = c('sidebar.text color') || text
@@ -147,7 +153,7 @@ export function themeVars(t: ThemeFile): Record<string, string> {
 
 /** Every variable a theme can set, to take them all off again when it is turned off. */
 export const THEME_VAR_NAMES = Object.keys(themeVars({ editor: { 'background color': '#fff', 'text color': '#000' } }))
-  .concat(['--syn-comment', '--syn-keyword', '--syn-string', '--syn-number', '--syn-function', '--syn-type', '--syn-property', '--theme-heading'])
+  .concat(['--syn-comment', '--syn-keyword', '--syn-string', '--syn-number', '--syn-function', '--syn-type', '--syn-property', '--theme-heading', '--theme-h1', '--theme-h2', '--theme-h3', '--theme-h4', '--theme-h5'])
   .filter((v, i, a) => a.indexOf(v) === i)
 
 /** Three colours that sum a theme up, for its swatch: page, text, accent. */

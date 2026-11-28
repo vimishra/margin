@@ -1,6 +1,7 @@
 // The colour theme gallery: a panel beside the page, so a theme can be judged on the note itself. Each theme is a
 // small page drawn in its colours; clicking one applies it at once, for the light or the dark appearance. The
 // themes are added here too (from the Bear app on this computer, or from .theme files) and taken out again.
+import { isBuiltInTheme } from '../lib/builtinThemes'
 import { useEffect, useState } from 'react'
 import { Check, Moon, Plus, Sun, X } from 'lucide-react'
 import { api } from '../api'
@@ -160,9 +161,12 @@ export function ThemeGallery() {
                   {current === t.name && <Check size={13} />}
                 </span>
               </button>
-              <button className="theme-card-remove" title={`Remove “${t.name}” from this notes folder`} onClick={() => void remove(t.name)}>
-                <X size={12} />
-              </button>
+              {/* A built-in theme is part of Margin, not the notes folder: nothing to remove. */}
+              {!isBuiltInTheme(t.name) && (
+                <button className="theme-card-remove" title={`Remove “${t.name}” from this notes folder`} onClick={() => void remove(t.name)}>
+                  <X size={12} />
+                </button>
+              )}
             </div>
           ))}
         </div>
