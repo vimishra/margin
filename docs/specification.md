@@ -463,6 +463,7 @@ New notes are titled "Untitled" with the title selected, and go into the current
 ### 9.1 Daily notes
 
 - Opening a day creates its note if needed. It is stored as `<Daily notebook>/YYYY-MM-DD.md`.
+- **How a daily note is named on screen:** its title is the date, `YYYY-MM-DD`, and links to it use that. Wherever a note's name is shown it reads as short weekday, short month, day with its English ordinal, and year: "Wed, Nov 4th, 2026" (1st, 2nd, 3rd, 4th; 11th to 13th; 21st, 22nd, 23rd; 31st). On a tab it reads "Wed, Nov 4"; the tab's tooltip has the full name. Where the computer's language is not English, the system's short form is used, without the ordinal. Nothing in the file changes. A daily note is found by the name as shown and by the date written in full ("Wednesday, November 4, 2026"). Only a note of type daily whose title is a date is named this way.
 - A new daily note starts from the note called `Daily` (or "Daily note", "Daily notes") in the Templates notebook. If none exists and the user has not typed a template into Settings, that note is created from the built-in template and used:
 
 ```markdown

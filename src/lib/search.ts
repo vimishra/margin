@@ -2,7 +2,7 @@ import MiniSearch from 'minisearch'
 import type { Note } from '../types'
 import { tagsOf } from './links'
 import { parseDatePhrase } from './dates'
-import { displayTitle, isYmd } from './util'
+import { isYmd, searchTitle } from './util'
 import { tasksOf, within, type Task } from './tasks'
 
 interface Doc {
@@ -36,7 +36,7 @@ function sync(notes: Record<string, Note>) {
     mini.add({
       id: note.id,
       title: note.title,
-      alias: displayTitle(note),
+      alias: searchTitle(note),
       body: note.content.replace(/<!--[\s\S]*?-->/g, ' '),
       tags: tagsOf(note).join(' '),
       folder: note.folder,
@@ -170,11 +170,11 @@ function passes(n: Note, q: SearchQuery, ctx: SearchContext): boolean {
   if (q.after && dayOf(n) <= q.after) return false
   if (q.before && dayOf(n) >= q.before) return false
   if (q.titleWords.length) {
-    const title = `${n.title} ${displayTitle(n)}`.toLowerCase()
+    const title = `${n.title} ${searchTitle(n)}`.toLowerCase()
     if (!q.titleWords.every((w) => title.includes(w))) return false
   }
   if (q.phrases.length || q.without.length) {
-    const hay = `${n.title}\n${displayTitle(n)}\n${plainBody(n)}`.toLowerCase().replace(/\s+/g, ' ')
+    const hay = `${n.title}\n${searchTitle(n)}\n${plainBody(n)}`.toLowerCase().replace(/\s+/g, ' ')
     if (!q.phrases.every((p) => hay.includes(p.replace(/\s+/g, ' '))) || q.without.some((w) => hay.includes(w))) return false
   }
   if (q.hasTasks && !tasksOf(n).some((t) => !t.done)) return false

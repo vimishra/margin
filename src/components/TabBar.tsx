@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, PanelLeft, Plus, X } from 'lucide-react'
 import { closeSide, closeSideTab, closeTab, newNote, openMenu, openNote, openSide, setActivePane, setPref, ui, useStore } from '../store'
 import { noteDropProps } from '../taskDrag'
-import { ALT, cx, displayTitle, local } from '../lib/util'
+import { ALT, cx, displayTitle, local, tabTitle } from '../lib/util'
 import { NoteIcon, noteMenu } from './bits'
 import { hint } from '../shortcuts'
 
@@ -97,7 +97,7 @@ export function TabBar({ side = false }: { side?: boolean }) {
               }
             >
               <NoteIcon note={n} size={14} />
-              <span className="tab-title">{displayTitle(n)}</span>
+              <span className="tab-title">{tabTitle(n)}</span>
               <button
                 className="tab-close"
                 title="Close tab"

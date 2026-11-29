@@ -3,7 +3,7 @@ import { BookOpenText, ExternalLink, LayoutDashboard } from 'lucide-react'
 import type { Note } from '../types'
 import { ensureDaily, openFromClick, pageMaxWidth, setPref, updateNote, useStore } from '../store'
 import { joinContent, splitContent } from '../lib/canvas'
-import { cx, dailyLabel, isYmd, longDate, today } from '../lib/util'
+import { cx, dailyLabel, dailyTitle, isYmd, today } from '../lib/util'
 import { Editor, type EditorHandle } from './Editor'
 import { Preview, followLink } from './Preview'
 import { applyFormat } from './NoteView'
@@ -25,7 +25,7 @@ const Day = memo(function Day({ note, focused, first, onFocus, handle }: { note:
       <header>
         <button className="journal-date" title="Open this day on its own. ⌘-click opens it beside the journal." onClick={(e) => openFromClick(e, note.id)}>
           {relative && <span className="journal-rel">{label}</span>}
-          {longDate(note.title)}
+          {dailyTitle(note.title)}
           <ExternalLink size={13} />
         </button>
         {canvas.trim() && (

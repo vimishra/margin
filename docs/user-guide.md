@@ -694,7 +694,7 @@ The side panel on the right of a note shows how it connects to the rest:
 
 ## Daily notes, the calendar and the canvas
 
-**Today** in the sidebar (⌘D) opens today's daily note, creating it if needed. Daily notes are stored as `Daily/2026-10-06.md`.
+**Today** in the sidebar (⌘D) opens today's daily note, creating it if needed. Daily notes are stored as `Daily/2026-10-06.md`. Margin shows one under a readable name, "Tue, Oct 6th, 2026", and on its tab, where room is short, as "Tue, Oct 6" (point at the tab for the year). That is only how it is shown: the file, the note's title and links to it (`[[2026-10-06]]`) keep the date as `2026-10-06`. Typing the month or weekday in full ("october", "tuesday") still finds it.
 
 Every note has two sides, switched with the **Page / Canvas** buttons:
 

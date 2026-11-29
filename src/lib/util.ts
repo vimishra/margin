@@ -35,10 +35,47 @@ export function dailyLabel(s: string): string {
   return parseYmd(s).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+/** "4th", "21st", "12th": a day of the month as English says it. */
+export const ordinal = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'))
+
+/** Whether this computer reads dates in English; ordinals ("4th") are written only then. */
+const readsEnglish = () => typeof navigator === 'undefined' || /^en\b/i.test(navigator.language || 'en')
+
+/**
+ * The name a daily note is shown under: "Wed, Nov 4th, 2026". Only how it is shown: the note is still the file
+ * 2026-11-04.md with the title 2026-11-04, and links to it are still [[2026-11-04]]. In another language than
+ * English the computer's own short form is used, without the ordinal.
+ */
+export function dailyTitle(s: string, english = readsEnglish()): string {
+  const d = parseYmd(s)
+  if (!english) return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+  const part = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', o)
+  return `${part({ weekday: 'short' })}, ${part({ month: 'short' })} ${ordinal(d.getDate())}, ${d.getFullYear()}`
+}
+
+/** A daily note's name on its tab, where room is short: "Wed, Nov 4". The tab's tooltip has the year. */
+export function dailyTabTitle(s: string, english = readsEnglish()): string {
+  return parseYmd(s).toLocaleDateString(english ? 'en-US' : undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+}
+
+const isDaily = (n: Note) => n.type === 'daily' && isYmd(n.title)
+
 /** Daily notes are stored as 2026-10-06.md but shown as a readable date. */
 export function displayTitle(n: Note): string {
-  if (n.type === 'daily' && isYmd(n.title)) return longDate(n.title)
-  return n.title
+  return isDaily(n) ? dailyTitle(n.title) : n.title
+}
+
+/** A note's name on its tab: a daily note's is shortened. */
+export function tabTitle(n: Note): string {
+  return isDaily(n) ? dailyTabTitle(n.title) : n.title
+}
+
+/**
+ * What a note is found by when its name is typed: the name as shown, and for a daily note the date in full too
+ * ("Wednesday, November 4, 2026"), so "november" and "wednesday" still find it.
+ */
+export function searchTitle(n: Note): string {
+  return isDaily(n) ? `${dailyTitle(n.title)} ${longDate(n.title)}` : n.title
 }
 
 export function relTime(iso: string): string {

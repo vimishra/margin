@@ -6,6 +6,7 @@ What changed in each released version of Margin. Installers are on the [releases
 
 ### Changed
 
+- **Daily notes are named "Wed, Nov 4th, 2026"** wherever their name is shown (it was "Wednesday, November 4, 2026"), and **"Wed, Nov 4" on their tabs**, so more tabs can be told apart. Only how they are shown: the files, titles and links keep `2026-11-04`. The full month and weekday still find them in search.
 - **Hide folders starting with _** (Settings → General, on by default) turns the 1.59.0 rule that keeps such folders out of the Notebooks list on or off.
 - The page's content security policy no longer allows inline scripts: the theme set before first paint is its own file.
 - Theme files may give the names in the sidebar's rows their own colour (`sidebar."row text color"`, Margin's addition to the format); Things Dark uses it for #D9D9D9, which it showed before by working back from Margin's 85% mix.

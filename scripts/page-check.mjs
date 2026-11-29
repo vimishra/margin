@@ -1,4 +1,5 @@
-// Checks small display rules of the page (src/lib/taskRows.ts) that have no other test. Run with `npm run test:page`;
+// Checks small display rules of the page (src/lib/taskRows.ts, and how daily notes are named in src/lib/util.ts) that
+// have no other test. Run with `npm run test:page`;
 // part of `npm test`.
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -8,6 +9,7 @@ import { createServer } from 'vite'
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const vite = await createServer({ root, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' })
 const { withoutPillHyphen, isToolFolder } = await vite.ssrLoadModule('/src/lib/taskRows.ts')
+const { dailyTitle, dailyTabTitle, displayTitle, tabTitle, searchTitle, ordinal } = await vite.ssrLoadModule('/src/lib/util.ts')
 let checks = 0
 const check = (name, fn) => {
   fn()
@@ -41,6 +43,28 @@ check('tool folders: a leading underscore in any part of the path', () => {
   assert.equal(isToolFolder('Work/_scratch'), true)
   assert.equal(isToolFolder('Work'), false)
   assert.equal(isToolFolder('Work/my_notes'), false)
+})
+check('a daily note is named "Wed, Nov 4th, 2026", and "Wed, Nov 4" on its tab', () => {
+  assert.equal(dailyTitle('2026-11-04', true), 'Wed, Nov 4th, 2026')
+  assert.equal(dailyTabTitle('2026-11-04', true), 'Wed, Nov 4')
+  assert.equal(dailyTitle('2026-11-28', true), 'Sat, Nov 28th, 2026')
+  assert.equal(dailyTitle('2027-01-01', true), 'Fri, Jan 1st, 2027')
+})
+check('ordinals: 1st 2nd 3rd 4th, 11th to 13th, 21st 22nd 23rd, 30th 31st', () => {
+  assert.deepEqual([1, 2, 3, 4, 10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31].map(ordinal), ['1st', '2nd', '3rd', '4th', '10th', '11th', '12th', '13th', '14th', '20th', '21st', '22nd', '23rd', '24th', '30th', '31st'])
+})
+check('only daily notes are renamed, and only for show; the full date still finds them', () => {
+  const day = { type: 'daily', title: '2026-11-04' }
+  assert.equal(day.title, '2026-11-04')
+  assert.match(searchTitle(day), /Wednesday/)
+  assert.match(searchTitle(day), /November/)
+  assert.match(searchTitle(day), /Nov 4th/)
+  // An ordinary note called like a day, and a daily note not called like one, keep their titles.
+  for (const n of [{ type: 'note', title: '2026-11-04' }, { type: 'daily', title: 'Standup' }, { type: 'note', title: 'Navarro' }]) {
+    assert.equal(displayTitle(n), n.title)
+    assert.equal(tabTitle(n), n.title)
+    assert.equal(searchTitle(n), n.title)
+  }
 })
 
 await vite.close()

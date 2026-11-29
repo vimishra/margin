@@ -592,6 +592,7 @@ With plain words, results are ranked by the full-text search and then filtered; 
 <h3 id="91-daily-notes">9.1 Daily notes</h3>
 <ul>
 <li>Opening a day creates its note if needed. It is stored as <code>&lt;Daily notebook&gt;/YYYY-MM-DD.md</code>.</li>
+<li><strong>How a daily note is named on screen:</strong> its title is the date, <code>YYYY-MM-DD</code>, and links to it use that. Wherever a note's name is shown it reads as short weekday, short month, day with its English ordinal, and year: &quot;Wed, Nov 4th, 2026&quot; (1st, 2nd, 3rd, 4th; 11th to 13th; 21st, 22nd, 23rd; 31st). On a tab it reads &quot;Wed, Nov 4&quot;; the tab's tooltip has the full name. Where the computer's language is not English, the system's short form is used, without the ordinal. Nothing in the file changes. A daily note is found by the name as shown and by the date written in full (&quot;Wednesday, November 4, 2026&quot;). Only a note of type daily whose title is a date is named this way.</li>
 <li>A new daily note starts from the note called <code>Daily</code> (or &quot;Daily note&quot;, &quot;Daily notes&quot;) in the Templates notebook. If none exists and the user has not typed a template into Settings, that note is created from the built-in template and used:</li>
 </ul>
 <pre><code class="language-markdown">## Top 3 for {{day}}

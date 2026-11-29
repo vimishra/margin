@@ -6,7 +6,7 @@ import { mergeIntoNote, moveSectionToNote } from '../refactor'
 import { describeSearch, parseSearch, search, taskPasses, type SearchContext } from '../lib/search'
 import { moveToPicked } from '../triage'
 import { tagCounts } from '../lib/links'
-import { ALT, cx, dailyLabel, displayTitle, longDate, relTime, snippet, today } from '../lib/util'
+import { ALT, cx, dailyLabel, dailyTitle, displayTitle, relTime, searchTitle, snippet, today } from '../lib/util'
 import { parseDatePhrase } from '../lib/dates'
 import { headings } from '../lib/markdown'
 import { allTasks, byUrgency, matchesQuery, priorityLabel, shortDate, type Task } from '../lib/tasks'
@@ -81,7 +81,7 @@ export function Palette({ state }: { state: NonNullable<PaletteState> }) {
       const current = side ? s.side : route.name === 'note' ? route.id : ''
       return ids
         .map((id, i) => ({ id, i }))
-        .filter(({ id }) => !lower || displayTitle(notes[id]).toLowerCase().includes(lower) || (notes[id].folder || '').toLowerCase().includes(lower))
+        .filter(({ id }) => !lower || searchTitle(notes[id]).toLowerCase().includes(lower) || (notes[id].folder || '').toLowerCase().includes(lower))
         .map(({ id, i }) => ({
           key: 'tab:' + id,
           group: `Open tabs · ${ids.length}`,
@@ -154,7 +154,7 @@ export function Palette({ state }: { state: NonNullable<PaletteState> }) {
       const heading = useStore.getState().triage.heading?.trim() || OPEN_THREADS
       const templatesFolder = useStore.getState().settings.templatesFolder
       const out: Item[] = Object.values(notes)
-        .filter((n) => n.id !== triageId && n.type !== 'scratch' && n.folder !== templatesFolder && (!lower || displayTitle(n).toLowerCase().includes(lower) || n.folder.toLowerCase().includes(lower)))
+        .filter((n) => n.id !== triageId && n.type !== 'scratch' && n.folder !== templatesFolder && (!lower || searchTitle(n).toLowerCase().includes(lower) || n.folder.toLowerCase().includes(lower)))
         .sort((a, b) => b.updated.localeCompare(a.updated))
         .slice(0, 50)
         .map((n) => ({
@@ -191,7 +191,7 @@ export function Palette({ state }: { state: NonNullable<PaletteState> }) {
       // Notes a task can go into: not scratch notes or templates, latest edited first; the notebook says which area.
       const templatesFolder = useStore.getState().settings.templatesFolder
       const out: Item[] = Object.values(notes)
-        .filter((n) => n.id !== task.noteId && n.type !== 'scratch' && n.folder !== templatesFolder && (!lower || displayTitle(n).toLowerCase().includes(lower) || n.folder.toLowerCase().includes(lower)))
+        .filter((n) => n.id !== task.noteId && n.type !== 'scratch' && n.folder !== templatesFolder && (!lower || searchTitle(n).toLowerCase().includes(lower) || n.folder.toLowerCase().includes(lower)))
         .sort((a, b) => b.updated.localeCompare(a.updated))
         .slice(0, 50)
         .map((n) => ({
@@ -227,7 +227,7 @@ export function Palette({ state }: { state: NonNullable<PaletteState> }) {
       const merging = state.mode === 'merge'
       const templatesFolder = useStore.getState().settings.templatesFolder
       const out: Item[] = Object.values(notes)
-        .filter((n) => n.id !== source.id && n.type !== 'scratch' && n.folder !== templatesFolder && (!lower || displayTitle(n).toLowerCase().includes(lower) || n.folder.toLowerCase().includes(lower)))
+        .filter((n) => n.id !== source.id && n.type !== 'scratch' && n.folder !== templatesFolder && (!lower || searchTitle(n).toLowerCase().includes(lower) || n.folder.toLowerCase().includes(lower)))
         .sort((a, b) => b.updated.localeCompare(a.updated))
         .slice(0, 50)
         .map((n) => ({
@@ -346,9 +346,9 @@ export function Palette({ state }: { state: NonNullable<PaletteState> }) {
         key: 'date:' + date,
         group: 'Daily note',
         icon: <CalendarDays size={16} />,
-        title: longDate(date),
+        title: dailyTitle(date),
         subtitle: exists ? 'Open the daily note' : 'Start the daily note for this day',
-        meta: <span>{dailyLabel(date) !== longDate(date) ? dailyLabel(date) : ''}</span>,
+        meta: <span>{/^(Today|Yesterday|Tomorrow)$/.test(dailyLabel(date)) ? dailyLabel(date) : ''}</span>,
         run: () => void openDaily(date),
       })
     }

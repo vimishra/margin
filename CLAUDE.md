@@ -16,7 +16,7 @@ npm run docs:pdf   # the same, then HTML and PDF copies into build/Documentation
 npm test           # the quick checks in one go: versions agree, typecheck, test:tasks, test:triage, test:page, cargo test
 npm run test:tasks # the task rules, checked in the app's code and in the Python command-line tool
 npm run test:triage # the triage note parser against tests/triage/example.md (the owner's triage layout)
-npm run test:page  # small display rules of the page (src/lib/taskRows.ts: the hyphen before a pill, tool folders)
+npm run test:page  # small display rules of the page (src/lib/taskRows.ts: the hyphen before a pill, tool folders; src/lib/util.ts: how daily notes are named)
 npm run test:server # cargo test (front matter written exactly as js-yaml did) and tests/server/parity.mjs (the Rust server against the 1.x Node server, when a 1.x checkout is beside this one)
 node conformance/run.mjs --web "target/release/margin-web" --cli "python3 tools/margin_tasks.py"   # the build-independent conformance suite (conformance/README.md)
 npm run app:dist   # the Apple-silicon installer: vite build, docs:pdf, tauri build, then scripts/make-dmg.sh (hdiutil) into release/ (only when asked)
