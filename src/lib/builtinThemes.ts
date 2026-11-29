@@ -2,7 +2,7 @@
 // theme") and in Bear's theme format like any other. "Things" and "Things Dark" follow the Obsidian theme "Things"
 // by Colin Eckert (MIT licence), itself after the Things 3 app: a white page, a soft grey-blue sidebar, a calm blue
 // accent, green tags and yellow highlights; and in dark, the neutral greys of Things 3 itself. Page, sidebar and
-// selected sidebar row are read off the Things 3 app: light #FFFFFF, #F8F9FB, #DFE0E5; dark #262627, #272728, #3B3B3E. Headings take one colour per level from
+// selected sidebar row are read off the Things 3 app: light #FFFFFF, #F8F9FB, #DFE0E5; dark #262627, #272728, #3B3B3E. The dark text is too: #FFFFFF on the page, #D9D9D9 for the names in the sidebar. Headings take one colour per level from
 // the same cool family (deep blue, blue, steel blue, teal, slate), lightened for the dark page;
 // bold text is a warm amber and italic a soft violet, set apart from the blue links; bullets and list numbers take
 // the accent blue, like the checkboxes. They are Margin's default themes.
@@ -69,7 +69,8 @@ const THINGS_DARK = {
   base: {
     'background color': '#262627',
     'background secondary color': '#2E2E30',
-    'text color': '#DADADA',
+    // Read off the Things 3 app in dark: its to-dos are pure white on the page.
+    'text color': '#FFFFFF',
     'text secondary color': '#BEC6CF',
     'accent color': '#79A9EC',
     'stroke color': '#38383A',
@@ -112,7 +113,9 @@ const THINGS_DARK = {
   },
   sidebar: {
     'background color': '#272728',
-    'text color': '#DADADA',
+    // The names in Things 3's sidebar measure #D9D9D9. Margin draws the sidebar's rows a step under this colour
+    // (85% of it over the sidebar's background, themeVars), so this is the value that comes out as #D9D9D9 there.
+    'text color': '#F8F8F8',
     'icon color': '#999999',
     'background secondary color': '#3B3B3E',
     'selected icon color': '#79A9EC',

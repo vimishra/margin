@@ -75,11 +75,17 @@ interface TreeNode {
   children: TreeNode[]
 }
 
+/**
+ * The notebooks of the sidebar. A folder whose name starts with an underscore (and everything in it) is left out:
+ * such folders hold a tool's own files (`_agents`), not notebooks. Only this list leaves them out; their notes are
+ * in All notes, search, links and the task lists as before.
+ */
 function buildTree(folders: string[]): TreeNode[] {
   const roots: TreeNode[] = []
   const byPath = new Map<string, TreeNode>()
   for (const path of [...folders].sort((a, b) => a.localeCompare(b))) {
     const parts = path.split('/')
+    if (parts.some((p) => p.startsWith('_'))) continue
     const node: TreeNode = { path, name: parts[parts.length - 1], children: [] }
     byPath.set(path, node)
     const parent = byPath.get(parts.slice(0, -1).join('/'))

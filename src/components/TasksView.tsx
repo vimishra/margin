@@ -100,12 +100,19 @@ export function taskNotes(note: Note | undefined, task: Task): string {
 }
 
 /**
+ * The program that writes tasks puts " - " between a task's words and where it came from ("… Backfills - [chat](…)").
+ * The link is drawn as a pill, which is separation enough, so the hyphen before a pill is not drawn. Only in the row:
+ * the note's text and the task's own text are as written. A hyphen before anything else stays.
+ */
+export const withoutPillHyphen = (html: string) => html.replace(/\s+[-–—]\s+(?=<a\s(?![^>]*\bclass="[^"]*\b(?:wikilink|hashtag|shortlink)\b))/g, ' ')
+
+/**
  * One task with its details. Used in the Tasks view and under daily notes. `star` marks a task that is also in
  * Today, as Things does in Anytime and in its projects.
  */
 export function TaskRow({ task, note, showNote = true, active = false, star = false, onHover, notesOpen, onToggleNotes }: { task: Task; note: Note; showNote?: boolean; active?: boolean; star?: boolean; onHover?: () => void; notesOpen?: boolean; onToggleNotes?: () => void }) {
   const now = today()
-  const html = useMemo(() => renderInline(task.text), [task.text])
+  const html = useMemo(() => withoutPillHyphen(renderInline(task.text)), [task.text])
   // The lines under the task, shown on request. The Tasks view keeps which are open (so N works); elsewhere the row does.
   const notes = useMemo(() => taskNotes(note, task), [note, task])
   const [ownOpen, setOwnOpen] = useState(false)
@@ -132,7 +139,7 @@ export function TaskRow({ task, note, showNote = true, active = false, star = fa
         <span className="task-text">
           {star && <Star size={13} fill="currentColor" className="task-star" aria-label="In Today" />}
           {task.priority > 0 && <b className="task-pri">{priorityLabel(task.priority)}</b>}
-          <span dangerouslySetInnerHTML={{ __html: html }} />
+          <span className={notes ? 'has-notes-btn' : undefined} dangerouslySetInnerHTML={{ __html: html }} />
           {notes && (
             <button
               className={cx('task-notes-btn', showNotes && 'open')}
