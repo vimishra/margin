@@ -8,7 +8,7 @@ import { createServer } from 'vite'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const vite = await createServer({ root, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' })
-const { withoutPillHyphen, isToolFolder } = await vite.ssrLoadModule('/src/lib/taskRows.ts')
+const { withoutPillHyphen, isToolFolder, dayCount } = await vite.ssrLoadModule('/src/lib/taskRows.ts')
 const { dailyTitle, dailyTabTitle, displayTitle, tabTitle, searchTitle, ordinal } = await vite.ssrLoadModule('/src/lib/util.ts')
 let checks = 0
 const check = (name, fn) => {
@@ -65,6 +65,16 @@ check('only daily notes are renamed, and only for show; the full date still find
     assert.equal(tabTitle(n), n.title)
     assert.equal(searchTitle(n), n.title)
   }
+})
+check('the counts of Tasks for this day name what they count and leave out a zero', () => {
+  const n = (focus, left, late = 0, carried = 0) => dayCount({ focus, left, late, carried })
+  assert.equal(n(2, 0), '2 focus')
+  assert.equal(n(2, 3), '2 focus · 3 for today')
+  assert.equal(n(0, 3), '3 open')
+  assert.equal(n(0, 3, 1, 2), '3 open · 1 overdue · 2 from earlier days')
+  assert.equal(n(0, 0, 2), '2 overdue')
+  assert.equal(n(1, 0, 0, 4), '1 focus · 4 from earlier days')
+  assert.equal(n(0, 0), '0 open')
 })
 
 await vite.close()

@@ -14,3 +14,19 @@ export const withoutPillHyphen = (html: string) => html.replace(/\s+[-–—]\s+
  * folder it is in, starts with an underscore. Such folders hold a tool's own files (`_agents`), not notebooks.
  */
 export const isToolFolder = (path: string) => path.split('/').some((p) => p.startsWith('_'))
+
+/**
+ * The counts beside "Tasks for this day". Each number says what it counts, and a zero is left out: "2 focus",
+ * "2 focus · 3 for today", "3 open · 1 overdue". The focus tasks (today's note only) are not among the day's own,
+ * so with them the day's own open tasks read "for today", not "open": every task in the panel may be open.
+ * With nothing left at all (the day's tasks are all ticked) it reads "0 open".
+ */
+export function dayCount(n: { focus: number; left: number; late: number; carried: number }): string {
+  const parts = [
+    n.focus ? `${n.focus} focus` : '',
+    n.left ? `${n.left} ${n.focus ? 'for today' : 'open'}` : '',
+    n.late ? `${n.late} overdue` : '',
+    n.carried ? `${n.carried} from earlier days` : '',
+  ].filter(Boolean)
+  return parts.length ? parts.join(' · ') : '0 open'
+}

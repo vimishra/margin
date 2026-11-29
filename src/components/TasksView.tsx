@@ -9,7 +9,7 @@ import { pickDayFor, startTaskDrag } from '../taskDrag'
 import { FocusStrip } from './FocusStrip'
 import { focusKey, focusTasks, isFocus, taskKey } from '../lib/focus'
 import { renderInline, renderMarkdown } from '../lib/markdown'
-import { withoutPillHyphen } from '../lib/taskRows'
+import { dayCount, withoutPillHyphen } from '../lib/taskRows'
 import { PRIORITIES, TASK_FILTERS, TASK_LINE, TASK_SOURCES, allTasks, byUrgency, isCarried, isOn, isOverdue, isToday, nextDate, priorityLabel, projectsOf, sameNotebook, selectTasks, shortDate, weekRange, withDetails, within, type ProjectFolders, type Task, type TaskFilter, type TaskGroup, type TaskSource, type TaskView } from '../lib/tasks'
 import { addDays, cx, displayTitle, firstWeekday, local, today, tagStyle } from '../lib/util'
 
@@ -735,9 +735,7 @@ export function DayTasks({ note, floating = false }: { note: Note; floating?: bo
       <button className="day-tasks-head" onClick={toggle}>
         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         <ListChecks size={14} /> Tasks for this day
-        <span className="count">
-          {focus.length ? `${focus.length} focus · ` : ''}{left} open{late.length ? ` · ${late.length} overdue` : ''}{carried.length ? ` · ${carried.length} from earlier days` : ''}
-        </span>
+        <span className="count">{dayCount({ focus: focus.length, left, late: late.length, carried: carried.length })}</span>
       </button>
       {open && (
         <div className="day-tasks-body">

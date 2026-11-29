@@ -1266,7 +1266,7 @@ The lines under a task go with it, and it takes the indent of the list it lands 
 
 ### Tasks in the daily note
 
-A daily note shows a **Tasks for this day** panel listing tasks from other notes that are due or planned for that date. Today's note also lists what is overdue, and, under **From earlier days**, tasks planned for an earlier day that are still open. The panel is a view: nothing is copied into the daily note's file, and ticking a task there ticks it in its own note. On a canvas day the panel starts folded in the top-left corner. Click its heading, or press **⇧⌘Y** (Alt+Y in a browser; ⌘K "Fold or unfold Tasks for this day"), to fold or unfold it; it stays the way you leave it.
+A daily note shows a **Tasks for this day** panel listing tasks from other notes that are due or planned for that date. Its heading counts what is in it, each number with its name: "2 focus" (your focus tasks, on today's note), "3 for today" or "3 open" (unticked tasks planned or due that day), "1 overdue"; a count of zero is left out. Today's note also lists what is overdue, and, under **From earlier days**, tasks planned for an earlier day that are still open. The panel is a view: nothing is copied into the daily note's file, and ticking a task there ticks it in its own note. On a canvas day the panel starts folded in the top-left corner. Click its heading, or press **⇧⌘Y** (Alt+Y in a browser; ⌘K "Fold or unfold Tasks for this day"), to fold or unfold it; it stays the way you leave it.
 
 ### Tasks from the command line
 
