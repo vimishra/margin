@@ -344,6 +344,8 @@ interface State {
   trashCount: number
   /** Name of the folder inside the vault where images and other files are stored. */
   attachmentsFolder: string
+  /** Whether this notes folder lets notes load pictures and embeds from the web (the server's page policy; off unless set). */
+  remoteContent: boolean
   /** Tags that notes take on when created in, or moved into, a notebook. Kept in the notes folder's own config. */
   folderTags: Record<string, string[]>
   /** The triage note an outside program writes, from the notes folder's settings (`.margin/config.json`). */
@@ -474,6 +476,7 @@ export const useStore = create<State>(() => ({
   local: '',
   trashCount: 0,
   attachmentsFolder: 'attachments',
+  remoteContent: false,
   folderTags: {},
   triage: {},
   colorThemes: withBuiltInThemes([]),
@@ -703,7 +706,7 @@ export async function load() {
   try {
     const data = await api.state()
     const first = !get().loaded
-    set({ notes: mergeNotes(data.notes), folders: data.folders, vault: data.vault, local: data.local || '', attachmentsFolder: data.config?.attachments || 'attachments', folderTags: data.config?.folderTags || {}, triage: data.config?.triage || {}, loaded: true, error: null })
+    set({ notes: mergeNotes(data.notes), folders: data.folders, vault: data.vault, local: data.local || '', attachmentsFolder: data.config?.attachments || 'attachments', remoteContent: data.config?.remoteContent === true, folderTags: data.config?.folderTags || {}, triage: data.config?.triage || {}, loaded: true, error: null })
     // Once, at start-up: the colour themes (so the chosen one is applied), and the trash. Before going to the
     // start page, which returns early: when this came after it, the theme was not applied when Margin opened on
     // today's note or the last note.
@@ -1544,7 +1547,7 @@ export async function captureTask(raw: string, notes = '') {
 
 /**
  * Add lines to the end of the Inbox note and save it at once, waiting for the server to confirm. True when they
- * are safely in the file, so whatever they came from (Todoist) can let go of them.
+ * are safely in the file, so whatever they came from can let go of them.
  */
 export async function addToInbox(lines: string): Promise<boolean> {
   const note = await ensureInboxNote()
@@ -1923,6 +1926,20 @@ export async function setAttachmentsFolder(name: string) {
     const res = await api.setConfig({ attachments: name })
     set({ attachmentsFolder: res.config.attachments, folders: res.folders })
     toast(`New images and files will be saved in “${res.config.attachments}”`)
+  } catch (e) {
+    toast((e as Error).message)
+  }
+}
+
+/**
+ * Let notes load pictures and embeds from the web, or stop them. The server sends what the page may load with the
+ * page itself, so the page is loaded again for the change to apply (unsaved typing is sent first, on pagehide).
+ */
+export async function setRemoteContent(on: boolean) {
+  try {
+    const res = await api.setConfig({ remoteContent: on })
+    set({ remoteContent: res.config.remoteContent === true })
+    location.reload()
   } catch (e) {
     toast((e as Error).message)
   }

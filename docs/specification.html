@@ -175,7 +175,7 @@ mark.find-hit.current{background:#ffab2e}
 </tr>
 <tr>
 <td><code>PUT /api/config</code></td>
-<td>Change the folder's config (attachments folder, notebook tags)</td>
+<td>Change the folder's config (attachments folder, notebook tags, triage, whether content from the web loads)</td>
 </tr>
 <tr>
 <td><code>POST /api/import/obsidian</code></td>
@@ -190,7 +190,18 @@ mark.find-hit.current{background:#ffab2e}
 <td>Serve a built-in help page</td>
 </tr>
 </tbody>
-</table></div><h3 id="22-loading-and-saving">2.2 Loading and saving</h3>
+</table></div><h3 id="21a-who-is-answered-and-what-the-page-may-load">2.1a Who is answered, and what the page may load</h3>
+<p>Notes are private, so the server answers only this computer and Margin's own page, and the page loads nothing from the web unless the notes folder allows it.</p>
+<ul>
+<li><strong>Listening:</strong> on <code>127.0.0.1</code> only.</li>
+<li><strong>Host:</strong> every request must name this computer (<code>127.0.0.1</code>, <code>localhost</code> or <code>::1</code>, with any port) as its host. Any other name is refused with 403: it is a name that merely points here (DNS rebinding), through which a web page elsewhere could read the notes.</li>
+<li><strong>Other pages in a browser</strong> are refused for the notes (<code>/api/...</code> and <code>/files/...</code>), with 403: when a request carries <code>Origin</code>, it must be the server's own address (<code>http://</code> and the host the request named); when it carries <code>Sec-Fetch-Site</code>, that must be <code>same-origin</code> or <code>none</code>. So a page from another site, a page on another port of this computer, a sandboxed frame, and a picture or link on another page pointing at the API are all refused. The page itself and the guides hold nothing of the notes and open from a link anywhere.</li>
+<li><strong>Programs that are not browsers</strong> (curl, scripts, the tests) send neither header and are answered; they can read the notes folder directly in any case.</li>
+<li><strong>What the page may load</strong> is sent with the page (a <code>Content-Security-Policy</code> header on index.html): scripts, styles, fonts, pictures, media, frames and requests from this server only (pictures and media also from <code>data:</code> and <code>blob:</code>, frames from <code>blob:</code>); inline styles and the one inline script of index.html; requests to the desktop app it runs in (<code>ipc:</code>); no plugins. So a picture, video or embedded page with a web address in a note is not loaded, and nothing is fetched from the web by opening a note.</li>
+<li><strong>Allowing content from the web:</strong> the notes folder's config has <code>remoteContent</code> (true or false; absent means false), changed in Settings → Files &amp; data → &quot;Load pictures and embeds from the web&quot;. When true, pictures, media and frames may also come from <code>http:</code> and <code>https:</code> addresses; requests still go to this server only. The page reloads when the setting changes, since the rule comes with the page. The first time something is held back after the page loads, a message says so and offers Settings.</li>
+<li><strong>Requests Margin itself makes to the web:</strong> one, <code>GET /api/unfurl</code>, when a link is pasted into New research note. Margin has no accounts, sync, telemetry or update check.</li>
+</ul>
+<h3 id="22-loading-and-saving">2.2 Loading and saving</h3>
 <ul>
 <li>At start the server scans the folder and parses every <code>.md</code> file. The front end fetches the whole state once and keeps it in memory. No view asks the server for a single note.</li>
 <li>When the window regains focus, the front end fetches the state again, so edits made in other programs appear. It must not do this while a save is pending.</li>
@@ -826,16 +837,6 @@ tag        (?:^|[\s(])#([A-Za-z][A-Za-z0-9_/-]*)
 <li><strong>The note on the right:</strong> N, the button, Alt-click on &quot;Open the note&quot; and &quot;Show in the triage note&quot; open the triage note in the side pane without making it the active pane and without moving the keyboard there (the editor does not take focus), scrolled so the task's first line is in the middle and briefly highlighted, the cursor left where it was (in read mode, the list item that starts at or before that line). While the side pane shows the triage note, each move of the selection with the keys (not the mouse) does the same for the newly selected task.</li>
 <li><strong>Following the note:</strong> it re-reads the note whenever its file changes (see 2.2), keeping the selection and opened details by task identity, the folds by category name (in the newest run), the filters and the scroll position.</li>
 <li><strong>Empty states:</strong> no triage note set (with Open Settings); no note at the path (it appears when written); no runs in the note (with Open the note); no tasks matching.</li>
-</ul>
-<h3 id="123e-bringing-tasks-in-from-todoist">12.3e Bringing tasks in from Todoist</h3>
-<p>Tasks captured in Todoist (on a phone) are moved into the Inbox note.</p>
-<ul>
-<li><strong>Settings,</strong> kept by the server on each computer in its own folder (<code>todoist.json</code> in the app's data folder, readable only by the user), never in the notes folder: an API token, whether the import is on, a project name (default &quot;Margin&quot;) and a label (optional, a leading <code>@</code> dropped). The page never receives the token, only whether there is one. A new token is checked with Todoist (a project list request) before it is kept; a refused token is not saved and the error says where to copy it from. After a change the server says whether a project of that name exists (compared ignoring case and surrounding spaces). Removing the token turns the import off. Settings → Capture &amp; scratch has the token field (Connect, or Connected with Remove), the on/off switch, the project and label fields, Check now, and a line describing the last check.</li>
-<li><strong>Which tasks:</strong> open tasks in the project, and open tasks with the label, from Todoist API v1 (<code>GET /tasks</code> by <code>project_id</code> and by <code>label</code>, all pages). Repeating tasks (<code>due.is_recurring</code>), and sub-tasks of them, are left in Todoist and counted.</li>
-<li><strong>When:</strong> at start once the notes have loaded, every 5 minutes while the app runs, and on the window gaining focus if the last check was over a minute ago; and on demand with the command &quot;Todoist: check for new tasks now&quot; (no default shortcut; it says so when the import is not set up on this computer) or the Check now button. One check at a time.</li>
-<li><strong>Each check:</strong> tasks already brought in on this computer (their ids remembered for 30 days) are not added again. The others are written at the end of the Inbox note (made if needed) as task lines, one per task, sub-tasks indented two spaces under their parent, in Todoist's order: the text (on one line), the task's other labels as tags followed by <code>#todoist</code> on each task brought in (not on its sub-tasks; each tag once, and not when the text already has it) (characters other than letters, digits, <code>_</code>, <code>/</code> and <code>-</code> become <code>-</code>; leading non-letters dropped; not repeated if already in the text), the priority (Todoist 4, 3, 2 as <code>P1</code>, <code>P2</code>, <code>P3</code>), the date as the planned day <code>&gt;date</code>, the deadline as <code>@due(date)</code>, a time as <code>@remind(date HH:MM)</code> (a floating time as written; a fixed-zone time in this computer's time), and the description's non-blank lines indented under it. The note is then saved and the server's confirmation awaited; only then are all the tasks fetched closed in Todoist, each separately (<code>POST /tasks/{id}/close</code>). Ones that fail stay remembered and are closed on a later check. A message says how many were added, with Open.</li>
-<li><strong>Errors</strong> (no connection, token refused, Todoist error, the note not saved) leave the tasks in Todoist and are shown on the settings line, and in a message when the check was asked for.</li>
-<li><code>MARGIN_TODOIST_API</code> points the server at another address, for tests only.</li>
 </ul>
 <h3 id="123c-reminders">12.3c Reminders</h3>
 <p>A task with <code>@remind(YYYY-MM-DD HH:MM)</code> gives a notification at that time on this computer's clock.</p>

@@ -111,7 +111,6 @@ The guide has two main parts, because Margin does two different jobs. **Part 1**
 - [Finding things](#finding-things)
 - [Daily notes, the calendar and the canvas](#daily-notes-the-calendar-and-the-canvas)
 - [Quick capture and scratch notes](#quick-capture-and-scratch-notes)
-  - [Tasks from your phone, through Todoist](#tasks-from-your-phone-through-todoist)
 - [Meeting notes and templates](#meeting-notes-and-templates)
 - [People and 1:1s](#people-and-11s)
 - [Research notes](#research-notes)
@@ -563,6 +562,7 @@ Paste or drop an image, PDF or any file into a note. It is saved in your attachm
 - **In a list:** pasted at the end of a list item's line, the image goes on the next line indented to that item, so it belongs to it and shows under the item's text at any depth. On an empty line it goes where the cursor is.
 - **Names:** a pasted image is named after the note and the time, for example `Atlas-kickoff-2026-10-06-1654.png`.
 - **Border:** Settings → Appearance → Image border offers None, Hairline or Shadow.
+- **Pictures from the web:** a picture, video or embedded page that lives on a website (`![logo](https://example.com/logo.png)`) is not loaded, so opening a note fetches nothing from the web: a picture on a website tells that site when you opened the note. A message says so the first time one is held back. To load them, turn on Settings → Files & data → **Load pictures and embeds from the web**; Margin reloads to apply it, and the choice is kept with the notes folder. Pictures you paste or drop are saved in your notes folder and always show.
 
 ### Links
 
@@ -748,40 +748,6 @@ You do not have to pick a suggestion: when the task is saved, `>fri` and `@due(n
 - Esc closes a suggestion list first, then the box.
 
 Captured tasks appear in **Tasks → Inbox**, where you sort them: see [The Inbox](#the-inbox).
-
-### Tasks from your phone, through Todoist
-
-Margin has no phone app, but tasks you add to **Todoist** on your phone (with its widget, Siri or Google Assistant, or the share sheet) can come into Margin by themselves. Margin moves them: each task is added to your Inbox note and then completed in Todoist, so it is only ever in one place.
-
-**Set it up once:**
-
-1. In Todoist, make a project called **Margin** (or pick a label, such as `margin`, if you would rather tag tasks from any project). On the phone, add tasks to that project: in Todoist's quick add, type `#Margin`, or make it the project for the Todoist widget.
-2. In Todoist on the web or desktop, open **Settings → Integrations → Developer** and copy the **API token**.
-3. In Margin, open **Settings → Capture & scratch**, paste the token under **Todoist API token** and choose **Connect**. Margin checks it with Todoist. **Bring in tasks from Todoist** turns on.
-4. If your project has another name, or you use a label, set **Todoist project** and **Todoist label**. Either or both.
-
-**Then:** every five minutes while Margin is running (also when you come back to its window, and at start), waiting tasks move into the Inbox note. A message says how many came in. To check straight away, choose **Todoist: check for new tasks now** in ⌘K (you can give it a shortcut in Settings → Shortcuts), or **Check now** in the settings, where the line beside it says what the last check did.
-
-Every task that comes in is tagged **#todoist**, so you can find the ones you jotted down quickly and reword them: narrow the Tasks view to `#todoist` (and save it as a filter, say "From my phone"), or put a tasks block with `#todoist` in a note. Once a task is reworded, remove the tag.
-
-How a Todoist task comes in:
-
-| In Todoist | In Margin |
-| --- | --- |
-| The task | A task in the Inbox note |
-| p1, p2, p3 | `P1`, `P2`, `P3` |
-| A date (the day you plan to do it) | The planned day, `>2026-11-12`, so it shows in Today or Upcoming |
-| A time on that date | A reminder, `@remind(2026-11-12 17:30)` |
-| A deadline | The due date, `@due(2026-11-20)` |
-| Labels (other than the one you import by) | Tags, such as `#health`, besides `#todoist` |
-| The description | Notes under the task |
-| Sub-tasks | Sub-tasks under it |
-
-- **Repeating Todoist tasks are left in Todoist**: completing one there only moves it to its next date, so it would come in again each time. The check says how many it left. Add the repeat in Margin instead (`@repeat(…)`).
-- **Margin has to be running** on a computer for tasks to come in; until then they wait safely in Todoist.
-- **Turn it on on one computer only.** The settings and the token are kept on each computer separately, never in your notes folder; if two computers both brought tasks in, they could both take the same one.
-- **Nothing is lost if something fails.** Tasks are completed in Todoist only after the Inbox note is saved. If completing fails, Margin remembers it already has them and tries again next time, without adding them twice.
-- To stop, turn **Bring in tasks from Todoist** off, or **Remove** the token.
 
 **Scratch notes** (⌘⌥N, or New → Scratch note) are for things you need for a few days. They expire after a week and move to the trash. Each one shows how long it has left, with buttons to extend it or **Keep** it as a normal note.
 
@@ -1393,7 +1359,7 @@ Two settings live inside the app and cannot be read from outside it. If you rena
 | Daily notes | Canvas or page, the daily notebook, a template for new days |
 | Templates & meetings | Template and meeting notebooks, how meetings are filed, the meeting template |
 | Capture & scratch | Timestamps on captures, scratch expiry |
-| Files & data | Notes folder, attachments folder, image naming, how long deleted notes are kept, where history and deleted notes are, Obsidian import, reset |
+| Files & data | Notes folder, attachments folder, image naming, whether pictures from the web load, how long deleted notes are kept, where history and deleted notes are, Obsidian import, reset |
 | Shortcuts | Every shortcut; click one and press new keys. At the top, **From any app**: the keys that open Quick task and Quick capture even when Margin is in the background (desktop app only) |
 
 **Text style colours** have a light-theme and a dark-theme picker. Leave the dark one on Auto and it uses a lightened version of your light colour, so a dark heading colour stays readable on a dark background.

@@ -44,7 +44,7 @@ fs.writeFileSync(path.join(obsidian, '2026-01-02.md'), 'a day')
 fs.writeFileSync(path.join(obsidian, 'Board.canvas'), JSON.stringify({ nodes: [{ id: 'n1', type: 'text', text: 'Hi [[a/B]]', x: 1.4, y: 2, width: 100, height: 20, color: '4' }, { id: 'n2', type: 'link', url: 'https://e.com' }, { id: 'g', type: 'group', label: 'G' }], edges: [{ fromNode: 'n1', toNode: 'n2' }] }))
 
 function startServer(kind, port, vault, data) {
-  const env = { ...process.env, PORT: String(port), VAULT_DIR: vault, MARGIN_DATA_DIR: data, MARGIN_BEAR_THEMES: '', MARGIN_TODOIST_API: 'http://127.0.0.1:9/none' }
+  const env = { ...process.env, PORT: String(port), VAULT_DIR: vault, MARGIN_DATA_DIR: data, MARGIN_BEAR_THEMES: '' }
   const child = kind === 'node' ? spawn('node', [nodeServer], { env, cwd: path.dirname(path.dirname(nodeServer)) }) : spawn(path.join(root, 'target/debug/margin-web'), [], { env, cwd: root })
   let log = ''
   child.stdout.on('data', (d) => (log += d))
@@ -184,8 +184,6 @@ await step('theme examples', 'GET', '/api/themes/examples')
 await step('add theme', 'POST', '/api/themes', { name: 'Mine/: x', theme: { editor: { 'background color': '#000' } } })
 await step('add bad theme', 'POST', '/api/themes', { name: 'x', theme: { meta: { 'base theme': 'Nope' } } })
 await step('delete theme', 'DELETE', '/api/themes/Mine%20%20x')
-await step('todoist', 'GET', '/api/todoist')
-await step('todoist tasks', 'GET', '/api/todoist/tasks')
 await step('import obsidian', 'POST', '/api/import/obsidian', { source: obsidian, dest: 'From Obsidian' })
 await step('import into itself', 'POST', '/api/import/obsidian', (k) => ({ source: sides[k].vault }))
 await step('final state', 'GET', '/api/state')

@@ -43,8 +43,7 @@ The `--web` command is started fresh for each group of tests, on a new scratch n
 - `VAULT_DIR` set to that folder and `PORT` to 4321 (as the specification says);
 - `HOME` (and the per-user data folders that follow from it) pointing into a scratch folder too, so the build's own
   data (version history, trash, settings) can never land beside your real ones. Cargo, rustup, npm and nvm keep
-  their real places, so commands like `npm run serve` still work;
-- `MARGIN_TODOIST_API` pointing at nothing, so no test can reach Todoist.
+  their real places, so commands like `npm run serve` still work.
 
 It must serve the app at `http://127.0.0.1:4321/` within 90 seconds. Port 4321 must be free (stop `npm run dev`).
 Nothing in your real notes folder is read or written.
@@ -87,7 +86,7 @@ budget plainly. Run the same machine, the same Chrome, and nothing heavy alongsi
 These need a person (or a desktop-automation tool) and are not covered: the desktop app's own window, menus, right-click
 menu, global hotkeys, folder picker, notifications and PDF export; drag and drop; IME, right-to-left editing and spell
 checking; font quality judged by eye (the screens are in the report for that); the canvas; and anything that depends on
-Todoist or Bear. Section 21's checklist is the guide for checking those by hand.
+Bear. Section 21's checklist is the guide for checking those by hand.
 
 ## Comparing two builds
 

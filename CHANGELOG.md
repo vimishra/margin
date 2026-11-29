@@ -2,6 +2,25 @@
 
 What changed in each released version of Margin. Installers are on the [releases page](https://github.com/vimishra/margin/releases).
 
+## 1.59.0 (2026-11-29)
+
+### Privacy and security
+
+- **The server answers only this computer and Margin's own page.** A request must name this computer (`127.0.0.1`, `localhost`) as its host, and a request for notes or files that a browser marks as coming from another page is refused (403). Before, a web page open in a browser on the same computer could send requests to Margin, and one using a name that points at this computer could have read notes. Programs that are not browsers (curl, scripts) are answered as before.
+- **Nothing is loaded from the web when a note is opened.** A picture, video or embedded page with a web address is held back, and a message says so once. Settings → Files & data → **Load pictures and embeds from the web** allows them (off by default, kept with the notes folder; Margin reloads to apply it). Notes that show pictures from websites need this turned on.
+
+### Removed
+
+- **Bringing tasks in from Todoist.** The settings, the "check now" command and the server's Todoist calls are gone. Tasks already brought in stay, with their `#todoist` tag. A token saved earlier is left in `todoist.json` in Margin's data folder, unused: delete the file to remove it.
+
+### Changed
+
+- **Tags in task rows** take the colour of their name, as the chips of the filter bar do, also with a colour theme on; they are drawn quieter than a chip, so the priority badge stands out.
+- The notes button of a task row no longer wraps onto a line by itself.
+- A hyphen written before a link pill on a task (`… Backfills - [chat](…)`) is not drawn in task rows; the note keeps it.
+- Folders whose name starts with `_` are left out of the sidebar's Notebooks list; their notes stay in All notes, search and the task lists.
+- **Things Dark** text is as bright as in Things 3: white on the page, #D9D9D9 for the names in the sidebar.
+
 ## 1.58.0 (2026-11-28)
 
 ### Added

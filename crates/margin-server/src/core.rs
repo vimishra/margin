@@ -1112,6 +1112,11 @@ impl Core {
 
     // ---------- settings ----------
 
+    /// Whether this notes folder lets notes load pictures and embeds from the web.
+    pub fn remote_content(&self) -> bool {
+        self.config.get("remoteContent") == Some(&Value::Bool(true))
+    }
+
     pub fn put_config(&mut self, b: &Map<String, Value>) -> Res<Value> {
         let attachments = matches!(b.get("attachments"), Some(Value::String(_)));
         if let Some(Value::String(a)) = b.get("attachments") {
@@ -1143,6 +1148,10 @@ impl Core {
                 }
             }
             self.config.insert("folderTags".into(), Value::Object(next));
+        }
+        // Whether notes may show pictures and embeds from the web (off unless set; see content_policy in lib.rs).
+        if let Some(Value::Bool(on)) = b.get("remoteContent") {
+            self.config.insert("remoteContent".into(), json!(on));
         }
         // The triage note (written by an outside program) and how its tasks are moved: kept as given, merged.
         if let Some(Value::Object(t)) = b.get("triage") {

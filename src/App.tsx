@@ -8,7 +8,7 @@ import { desktop } from './desktop'
 import { startReminders } from './reminders'
 import { watchFocus } from './focus'
 import { ReviewView } from './components/ReviewView'
-import { startTodoist } from './todoist'
+import { watchBlockedContent } from './remoteContent'
 import { displayTitle, isMac } from './lib/util'
 import { Sidebar } from './components/Sidebar'
 import { TabBar } from './components/TabBar'
@@ -217,7 +217,7 @@ export default function App() {
     })
     syncDesktopMenu()
     const stopReminders = startReminders()
-    const stopTodoist = startTodoist()
+    const stopBlocked = watchBlockedContent()
     const stopWatching = watchNotes()
     const stopFocus = watchFocus()
     // Mac apps quieten their selections when the window is not in front.
@@ -232,7 +232,7 @@ export default function App() {
       off?.()
       offContext?.()
       stopReminders()
-      stopTodoist()
+      stopBlocked()
       stopWatching()
       stopFocus()
       window.removeEventListener('margin:action', onAction)

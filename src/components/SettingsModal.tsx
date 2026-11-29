@@ -8,6 +8,7 @@ import {
   styleColor,
   formatDate,
   setAttachmentsFolder,
+  setRemoteContent,
   importFromObsidian,
   meetingTemplate,
   newTemplate,
@@ -36,8 +37,7 @@ import { cx } from '../lib/util'
 import { notePathKey } from '../lib/tasks'
 import { desktop, fileManager, type GlobalKeyId, type GlobalKeys } from '../desktop'
 import { FontPicker } from './FontPicker'
-import { api, type TodoistSettings, type TriageRule } from '../api'
-import { importFromTodoist, todoistStatus } from '../todoist'
+import { api, type TriageRule } from '../api'
 import { ThemeCard } from './ThemeGallery'
 
 type Section = 'general' | 'appearance' | 'styles' | 'editor' | 'daily' | 'templates' | 'capture' | 'triage' | 'files' | 'shortcuts'
@@ -160,10 +160,6 @@ const GLOBAL_KEY_LABELS: [GlobalKeyId, string][] = [
 /**
  * The keys that open Quick task and Quick capture from any app, desktop only. They are kept by the desktop app
  * itself, so they work from start-up, and it says whether the system accepted each one.
- */
-/**
- * Bringing tasks in from Todoist: the token (checked with Todoist, never shown again), which project or label to
- * take tasks from, on or off for this computer, and what the last check did. Kept by the server on this computer.
  */
 /** Which note is the triage note: written by an outside program, kept out of task lists, never reordered by Margin. */
 /**
@@ -359,76 +355,6 @@ function TriageMoveRows() {
       </Row>
       <Row label="Note where moved tasks came from" hint="Adds a line “from triage, <date>” under each moved task.">
         <Toggle label="Note where moved tasks came from" value={!!cfg.addLine} onChange={(v) => void setTriage({ addLine: v })} />
-      </Row>
-    </>
-  )
-}
-
-function TodoistSettingsRows() {
-  const [s, setS] = useState<TodoistSettings | null>(null)
-  const [token, setToken] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [, redraw] = useState(0)
-  useEffect(() => {
-    void api.todoist().then(setS, () => setS(null))
-    const on = () => redraw((n) => n + 1)
-    window.addEventListener('margin:todoist', on)
-    return () => window.removeEventListener('margin:todoist', on)
-  }, [])
-  if (!s) return null
-  const save = async (patch: Partial<TodoistSettings> & { token?: string }) => {
-    setBusy(true)
-    try {
-      const next = await api.setTodoist(patch)
-      setS(next)
-      if (next.projectFound === false && next.project) toast(`No Todoist project called “${next.project}” yet. Make it in Todoist, or use a label instead.`)
-      return next
-    } catch (e) {
-      toast((e as Error).message)
-      return null
-    } finally {
-      setBusy(false)
-    }
-  }
-  const last = todoistStatus()
-  const when = last ? new Date(last.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''
-  const report = !last
-    ? 'Not checked yet on this computer.'
-    : last.error
-      ? `Last check, ${when}: ${last.error}`
-      : `Last check, ${when}: ${last.added ? `${last.added} task${last.added === 1 ? '' : 's'} brought in` : 'nothing waiting'}${last.projectMissing ? `; no project called “${s.project}”` : ''}${last.repeating ? `; ${last.repeating} repeating task${last.repeating === 1 ? '' : 's'} left in Todoist` : ''}.`
-  return (
-    <>
-      <Row label="Todoist API token" hint="To bring in tasks you capture in Todoist, for example on your phone. Copy the token from Todoist → Settings → Integrations → Developer. It is kept on this computer only, not in your notes folder." stack>
-        {s.connected ? (
-          <div className="set-path">
-            <code>Connected</code>
-            <button className="btn sm" disabled={busy} onClick={() => void save({ token: '' })}>
-              Remove
-            </button>
-          </div>
-        ) : (
-          <div className="set-path">
-            <input className="set-text" type="password" value={token} placeholder="Paste the API token" spellCheck={false} autoComplete="off" onChange={(e) => setToken(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && token.trim() && void save({ token, enabled: true }).then((n) => n && setToken(''))} />
-            <button className="btn sm" disabled={busy || !token.trim()} onClick={() => void save({ token, enabled: true }).then((n) => n && setToken(''))}>
-              Connect
-            </button>
-          </div>
-        )}
-      </Row>
-      <Row label="Bring in tasks from Todoist" hint="Every few minutes while Margin is running, tasks from the project or with the label below move into your Inbox: added there, then completed in Todoist. Turn it on on one computer only.">
-        <Toggle label="Bring in tasks from Todoist" value={s.enabled} onChange={(v) => (s.connected ? void save({ enabled: v }) : toast('Connect Todoist with its API token first'))} />
-      </Row>
-      <Row label="Todoist project" hint="Tasks in this project come in. Leave it empty to use only the label.">
-        <input key={s.project} className="set-text" defaultValue={s.project} placeholder="Margin" spellCheck={false} onBlur={(e) => e.target.value.trim() !== s.project && void save({ project: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
-      </Row>
-      <Row label="Todoist label" hint="Tasks with this label come in too, from any project. Optional.">
-        <input key={s.label} className="set-text" defaultValue={s.label} placeholder="margin" spellCheck={false} onBlur={(e) => e.target.value.trim().replace(/^@/, '') !== s.label && void save({ label: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
-      </Row>
-      <Row label="Check Todoist now" hint={report}>
-        <button className="btn sm" disabled={busy || !s.enabled} onClick={() => void importFromTodoist(false).then(() => redraw((n) => n + 1))}>
-          Check now
-        </button>
       </Row>
     </>
   )
@@ -656,6 +582,7 @@ export function SettingsModal() {
   const vault = useStore((st) => st.vault)
   const local = useStore((st) => st.local)
   const attachmentsFolder = useStore((st) => st.attachmentsFolder)
+  const remoteContent = useStore((st) => st.remoteContent)
   const pane = useStore((st) => st.pane)
   const noteCount = useStore((st) => Object.keys(st.notes).length)
   const folderCount = useStore((st) => st.folders.length)
@@ -1085,7 +1012,6 @@ export function SettingsModal() {
                 <Row label="Scratch notebook" hint="Where new scratch notes are saved.">
                   <Text value={s.scratchFolder} onChange={set('scratchFolder')} />
                 </Row>
-                <TodoistSettingsRows />
               </div>
             )}
 
@@ -1124,6 +1050,9 @@ export function SettingsModal() {
                 </Row>
                 <Row label="Attachments folder" hint="Where pasted and dropped images, PDFs and files are saved. Files already saved elsewhere stay where they are and keep working.">
                   <Text value={attachmentsFolder} onChange={(v) => void setAttachmentsFolder(v)} />
+                </Row>
+                <Row label="Load pictures and embeds from the web" hint="Off: a note shows only pictures, PDFs and files kept in your notes folder, and nothing is fetched from the web when you open a note (a picture on a website tells that site when you opened the note). On: pictures, video and embedded pages with a web address load. Margin reloads to apply the change. Kept with this notes folder.">
+                  <Toggle label="Load pictures and embeds from the web" value={remoteContent} onChange={(v) => void setRemoteContent(v)} />
                 </Row>
                 <Row label="Name pasted images after the note" hint="A pasted image is saved as the note's title and the time, like “Atlas kickoff 2026-10-06 1654.png”, in place of “image-5d92af.png”. Files you drop in keep their own names.">
                   <Toggle label="Name pasted images after the note" value={s.imageNoteName} onChange={set('imageNoteName')} />

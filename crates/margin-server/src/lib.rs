@@ -3,7 +3,6 @@
 pub mod core;
 mod obsidian;
 mod themes;
-mod todoist;
 pub mod util;
 pub mod yaml;
 
@@ -38,7 +37,7 @@ struct Docs;
 pub struct Options {
     /// The notes folder.
     pub vault: PathBuf,
-    /// This computer's own folder for version history, the trash and Todoist's settings.
+    /// This computer's own folder for version history and the trash.
     pub data: PathBuf,
     pub port: u16,
     /// Serve the API only (the page comes from Vite's dev server, which passes /api, /files and /docs on).
@@ -76,7 +75,6 @@ pub fn resolve(p: &Path) -> PathBuf {
 struct App {
     core: Mutex<Core>,
     themes: themes::Themes,
-    todoist: todoist::Todoist,
     client: reqwest::Client,
     vault: PathBuf,
 }
@@ -103,6 +101,67 @@ async fn with<T: Send + 'static>(app: &Arc<App>, f: impl FnOnce(&mut Core) -> Re
     })
     .await
     .map_err(|e| HttpError::new(500, e.to_string()))?
+}
+
+/// The names this server answers to. It listens on 127.0.0.1 only, so a request naming any other host was sent to a
+/// name that merely points here (DNS rebinding): a web page elsewhere trying to read the notes through the browser.
+fn local_host(host: &str) -> bool {
+    let name = match host.strip_prefix('[') {
+        Some(rest) => rest.split(']').next().unwrap_or(""),
+        None => host.rsplit_once(':').map_or(host, |(name, port)| if port.chars().all(|c| c.is_ascii_digit()) { name } else { host }),
+    };
+    matches!(name.to_ascii_lowercase().as_str(), "127.0.0.1" | "localhost" | "::1")
+}
+
+/// Whether a request is answered: only Margin's own page, and programs on this computer, may ask.
+/// - Every request must name this computer as its host (see `local_host`).
+/// - The notes (`/api`, `/files`) are further kept from other web pages open in a browser here. A browser says where
+///   a request comes from: `Origin` must be this server's own address, and `Sec-Fetch-Site`, where the browser sends
+///   it, must be `same-origin` (Margin's page) or `none` (the address typed or opened by hand). A program that is
+///   not a browser (curl, a script) sends neither and is answered: it can read the notes folder itself anyway.
+/// The page and the guides hold nothing of the notes, so a link to them from elsewhere still opens.
+fn may_ask(path: &str, host: Option<&str>, origin: Option<&str>, fetch_site: Option<&str>) -> bool {
+    let Some(host) = host.filter(|h| local_host(h)) else { return false };
+    if !(path == "/api" || path.starts_with("/api/") || path == "/files" || path.starts_with("/files/")) {
+        return true;
+    }
+    if let Some(site) = fetch_site {
+        if site != "same-origin" && site != "none" {
+            return false;
+        }
+    }
+    match origin {
+        Some(o) => o.eq_ignore_ascii_case(&format!("http://{}", host)),
+        None => true,
+    }
+}
+
+async fn guard(req: Request, next: axum::middleware::Next) -> Response {
+    let ok = {
+        let h = |name: &str| req.headers().get(name).and_then(|v| v.to_str().ok());
+        // HTTP/2 has no Host header: the address is in the request line.
+        let host = h("host").or_else(|| req.uri().authority().map(|a| a.as_str()));
+        may_ask(req.uri().path(), host, h("origin"), h("sec-fetch-site"))
+    };
+    if ok {
+        next.run(req).await
+    } else {
+        (StatusCode::FORBIDDEN, Json(json!({ "error": "Margin only answers its own page." }))).into_response()
+    }
+}
+
+/// What the page may load, sent with index.html. Everything comes from this server; pictures, sound, video and
+/// frames from the web are not loaded (a picture on another server tells that server when the note was opened)
+/// unless the notes folder's setting allows them. The page talks only to this server (`connect-src`), and to the
+/// desktop app it runs in (`ipc:`). Styles are set inline throughout (the editor, a tag's colour), and index.html
+/// has one inline script (the theme, before first paint).
+fn content_policy(remote: bool) -> String {
+    let web = if remote { " https: http:" } else { "" };
+    format!(
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; \
+         img-src 'self' data: blob:{web}; media-src 'self' data: blob:{web}; frame-src 'self' blob:{web}; \
+         connect-src 'self' ipc: http://ipc.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    )
 }
 
 /// The JSON body of a request, as Express gave it: `{}` when there is none.
@@ -323,19 +382,6 @@ async fn check_versions(State(app): Shared, b: Bytes) -> JsonRes {
     .await
 }
 
-async fn todoist_get(State(app): Shared) -> Json<Value> {
-    Json(app.todoist.get())
-}
-async fn todoist_put(State(app): Shared, b: Bytes) -> JsonRes {
-    Ok(Json(app.todoist.put(body(&b)?).await?))
-}
-async fn todoist_tasks(State(app): Shared) -> JsonRes {
-    Ok(Json(app.todoist.tasks().await?))
-}
-async fn todoist_close(State(app): Shared, b: Bytes) -> JsonRes {
-    Ok(Json(app.todoist.close(body(&b)?).await?))
-}
-
 async fn themes_examples(State(app): Shared) -> Json<Value> {
     Json(app.themes.get_examples())
 }
@@ -389,7 +435,7 @@ async fn docs(UrlPath(page): UrlPath<String>) -> Response {
 }
 
 /// The app itself: its built files, and index.html for any other address (the page does its own routing).
-async fn page(method: Method, uri: Uri) -> Response {
+async fn page(State(app): Shared, method: Method, uri: Uri) -> Response {
     if method != Method::GET && method != Method::HEAD {
         return StatusCode::NOT_FOUND.into_response();
     }
@@ -409,6 +455,12 @@ async fn page(method: Method, uri: Uri) -> Response {
     // Built files carry a hash in their names, so they can be kept; index.html is checked every time.
     let cache = if name.starts_with("assets/") { "public, max-age=31536000, immutable" } else { "no-cache" };
     r.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
+    if name == "index.html" {
+        let remote = with(&app, |c| Ok(c.remote_content())).await.unwrap_or(false);
+        if let Ok(v) = HeaderValue::from_str(&content_policy(remote)) {
+            r.headers_mut().insert(header::CONTENT_SECURITY_POLICY, v);
+        }
+    }
     r
 }
 
@@ -429,9 +481,6 @@ fn router(app: Arc<App>, api_only: bool) -> Router {
         .route("/config", axum::routing::put(put_config))
         .route("/import/obsidian", post(import_obsidian))
         .route("/versions", post(check_versions))
-        .route("/todoist", get(todoist_get).put(todoist_put))
-        .route("/todoist/tasks", get(todoist_tasks))
-        .route("/todoist/close", post(todoist_close))
         .route("/themes/examples", get(themes_examples))
         .route("/themes/bear", get(themes_bear))
         .route("/themes", get(themes_list).post(themes_add))
@@ -456,7 +505,50 @@ fn router(app: Arc<App>, api_only: bool) -> Router {
     } else {
         r
     };
-    r.with_state(app)
+    r.layer(axum::middleware::from_fn(guard)).with_state(app)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn answers_only_this_computer_and_its_own_page() {
+        let own = Some("127.0.0.1:43117");
+        // Margin's page, a program, and the address opened by hand.
+        assert!(may_ask("/api/state", own, None, Some("same-origin")));
+        assert!(may_ask("/api/notes", own, Some("http://127.0.0.1:43117"), Some("same-origin")));
+        assert!(may_ask("/api/notes", Some("localhost:4321"), Some("http://localhost:4321"), None));
+        assert!(may_ask("/api/state", own, None, None));
+        assert!(may_ask("/api/state", own, None, Some("none")));
+        assert!(may_ask("/files/a.png", Some("[::1]:4477"), None, None));
+        // Another page in the browser: another site, another port here, a sandboxed frame, a picture or a link.
+        assert!(!may_ask("/api/notes", own, Some("https://example.com"), Some("cross-site")));
+        assert!(!may_ask("/api/notes", own, Some("http://localhost:3000"), Some("same-site")));
+        assert!(!may_ask("/api/notes", own, Some("http://127.0.0.1:3000"), None));
+        assert!(!may_ask("/api/notes", own, Some("null"), None));
+        assert!(!may_ask("/api/unfurl", own, None, Some("cross-site")));
+        assert!(!may_ask("/files/a.png", own, None, Some("cross-site")));
+        // A name that only points here, and no name at all.
+        assert!(!may_ask("/api/state", Some("evil.example:43117"), None, None));
+        assert!(!may_ask("/", Some("evil.example"), None, None));
+        assert!(!may_ask("/api/state", Some("127.0.0.1.evil.example"), None, None));
+        assert!(!may_ask("/api/state", None, None, None));
+        // The page and the guides open from a link elsewhere.
+        assert!(may_ask("/", own, None, Some("cross-site")));
+        assert!(may_ask("/docs/user-guide.html", own, None, Some("cross-site")));
+    }
+
+    #[test]
+    fn the_page_loads_nothing_from_the_web_unless_allowed() {
+        let strict = content_policy(false);
+        assert!(strict.contains("img-src 'self' data: blob:;"));
+        assert!(strict.contains("frame-src 'self' blob:;"));
+        assert!(strict.contains("connect-src 'self' ipc: http://ipc.localhost;"));
+        let open = content_policy(true);
+        assert!(open.contains("img-src 'self' data: blob: https: http:;"));
+        assert!(open.contains("connect-src 'self' ipc: http://ipc.localhost;"));
+    }
 }
 
 /// A running server.
@@ -487,7 +579,6 @@ pub async fn start(opts: Options) -> std::io::Result<Running> {
     let app = Arc::new(App {
         core: Mutex::new(ready),
         themes: themes::Themes::new(&vault),
-        todoist: todoist::Todoist::new(&data),
         client: reqwest::Client::new(),
         vault: vault.clone(),
     });

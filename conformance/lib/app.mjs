@@ -42,8 +42,6 @@ export class App {
       XDG_DATA_HOME: path.join(home, '.local', 'share'),
       APPDATA: path.join(home, 'AppData'),
       MARGIN_DATA_DIR: path.join(this.scratch, 'data'),
-      // Nothing under test may reach Todoist.
-      MARGIN_TODOIST_API: 'http://127.0.0.1:9/no-todoist-in-tests',
       CARGO_HOME: process.env.CARGO_HOME || path.join(realHome, '.cargo'),
       RUSTUP_HOME: process.env.RUSTUP_HOME || path.join(realHome, '.rustup'),
       npm_config_cache: process.env.npm_config_cache || path.join(realHome, '.npm'),

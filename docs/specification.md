@@ -73,10 +73,22 @@ All bodies are JSON unless noted.
 | `DELETE /api/folders` | Move a folder's notes to the trash and remove it |
 | `POST /api/attachments` | Store an uploaded file (raw body, up to 200 MB); returns its path |
 | `GET /api/unfurl?url=` | Title and description of a web page |
-| `PUT /api/config` | Change the folder's config (attachments folder, notebook tags) |
+| `PUT /api/config` | Change the folder's config (attachments folder, notebook tags, triage, whether content from the web loads) |
 | `POST /api/import/obsidian` | Copy an Obsidian vault into the notes folder |
 | `GET /files/...` | Serve a file from the notes folder (attachments); hidden files denied |
 | `GET /docs/<page>.html` | Serve a built-in help page |
+
+### 2.1a Who is answered, and what the page may load
+
+Notes are private, so the server answers only this computer and Margin's own page, and the page loads nothing from the web unless the notes folder allows it.
+
+- **Listening:** on `127.0.0.1` only.
+- **Host:** every request must name this computer (`127.0.0.1`, `localhost` or `::1`, with any port) as its host. Any other name is refused with 403: it is a name that merely points here (DNS rebinding), through which a web page elsewhere could read the notes.
+- **Other pages in a browser** are refused for the notes (`/api/...` and `/files/...`), with 403: when a request carries `Origin`, it must be the server's own address (`http://` and the host the request named); when it carries `Sec-Fetch-Site`, that must be `same-origin` or `none`. So a page from another site, a page on another port of this computer, a sandboxed frame, and a picture or link on another page pointing at the API are all refused. The page itself and the guides hold nothing of the notes and open from a link anywhere.
+- **Programs that are not browsers** (curl, scripts, the tests) send neither header and are answered; they can read the notes folder directly in any case.
+- **What the page may load** is sent with the page (a `Content-Security-Policy` header on index.html): scripts, styles, fonts, pictures, media, frames and requests from this server only (pictures and media also from `data:` and `blob:`, frames from `blob:`); inline styles and the one inline script of index.html; requests to the desktop app it runs in (`ipc:`); no plugins. So a picture, video or embedded page with a web address in a note is not loaded, and nothing is fetched from the web by opening a note.
+- **Allowing content from the web:** the notes folder's config has `remoteContent` (true or false; absent means false), changed in Settings → Files & data → "Load pictures and embeds from the web". When true, pictures, media and frames may also come from `http:` and `https:` addresses; requests still go to this server only. The page reloads when the setting changes, since the rule comes with the page. The first time something is held back after the page loads, a message says so and offers Settings.
+- **Requests Margin itself makes to the web:** one, `GET /api/unfurl`, when a link is pasted into New research note. Margin has no accounts, sync, telemetry or update check.
 
 ### 2.2 Loading and saving
 
@@ -695,17 +707,6 @@ A note that a program outside Margin writes with suggested tasks, and rewrites s
 - **The note on the right:** N, the button, Alt-click on "Open the note" and "Show in the triage note" open the triage note in the side pane without making it the active pane and without moving the keyboard there (the editor does not take focus), scrolled so the task's first line is in the middle and briefly highlighted, the cursor left where it was (in read mode, the list item that starts at or before that line). While the side pane shows the triage note, each move of the selection with the keys (not the mouse) does the same for the newly selected task.
 - **Following the note:** it re-reads the note whenever its file changes (see 2.2), keeping the selection and opened details by task identity, the folds by category name (in the newest run), the filters and the scroll position.
 - **Empty states:** no triage note set (with Open Settings); no note at the path (it appears when written); no runs in the note (with Open the note); no tasks matching.
-
-### 12.3e Bringing tasks in from Todoist
-
-Tasks captured in Todoist (on a phone) are moved into the Inbox note.
-
-- **Settings,** kept by the server on each computer in its own folder (`todoist.json` in the app's data folder, readable only by the user), never in the notes folder: an API token, whether the import is on, a project name (default "Margin") and a label (optional, a leading `@` dropped). The page never receives the token, only whether there is one. A new token is checked with Todoist (a project list request) before it is kept; a refused token is not saved and the error says where to copy it from. After a change the server says whether a project of that name exists (compared ignoring case and surrounding spaces). Removing the token turns the import off. Settings → Capture & scratch has the token field (Connect, or Connected with Remove), the on/off switch, the project and label fields, Check now, and a line describing the last check.
-- **Which tasks:** open tasks in the project, and open tasks with the label, from Todoist API v1 (`GET /tasks` by `project_id` and by `label`, all pages). Repeating tasks (`due.is_recurring`), and sub-tasks of them, are left in Todoist and counted.
-- **When:** at start once the notes have loaded, every 5 minutes while the app runs, and on the window gaining focus if the last check was over a minute ago; and on demand with the command "Todoist: check for new tasks now" (no default shortcut; it says so when the import is not set up on this computer) or the Check now button. One check at a time.
-- **Each check:** tasks already brought in on this computer (their ids remembered for 30 days) are not added again. The others are written at the end of the Inbox note (made if needed) as task lines, one per task, sub-tasks indented two spaces under their parent, in Todoist's order: the text (on one line), the task's other labels as tags followed by `#todoist` on each task brought in (not on its sub-tasks; each tag once, and not when the text already has it) (characters other than letters, digits, `_`, `/` and `-` become `-`; leading non-letters dropped; not repeated if already in the text), the priority (Todoist 4, 3, 2 as `P1`, `P2`, `P3`), the date as the planned day `>date`, the deadline as `@due(date)`, a time as `@remind(date HH:MM)` (a floating time as written; a fixed-zone time in this computer's time), and the description's non-blank lines indented under it. The note is then saved and the server's confirmation awaited; only then are all the tasks fetched closed in Todoist, each separately (`POST /tasks/{id}/close`). Ones that fail stay remembered and are closed on a later check. A message says how many were added, with Open.
-- **Errors** (no connection, token refused, Todoist error, the note not saved) leave the tasks in Todoist and are shown on the settings line, and in a message when the check was asked for.
-- `MARGIN_TODOIST_API` points the server at another address, for tests only.
 
 ### 12.3c Reminders
 
