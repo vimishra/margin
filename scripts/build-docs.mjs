@@ -221,6 +221,9 @@ ${findBar}
     if (!fs.existsSync(image)) return whole
     return `${attr}="data:image/${path.extname(rel).slice(1)};base64,${fs.readFileSync(image).toString('base64')}"`
   })
-  fs.writeFileSync(path.join(docs, file.replace('.md', '.html')), standalone)
-  console.log(`docs/${file.replace('.md', '.html')}`)
+  // Written only when it changed, so its date says when the guide last changed (docs:pdf reprints only those).
+  const target = path.join(docs, file.replace('.md', '.html'))
+  const same = fs.existsSync(target) && fs.readFileSync(target, 'utf8') === standalone
+  if (!same) fs.writeFileSync(target, standalone)
+  console.log(`docs/${file.replace('.md', '.html')}${same ? '  (unchanged)' : ''}`)
 }

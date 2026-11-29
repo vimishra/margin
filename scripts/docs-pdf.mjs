@@ -37,6 +37,21 @@ function chrome() {
   return found
 }
 
+// Only guides whose page changed since their PDF was printed (or this script did) are printed again; with none, Chrome
+// is not started at all. MARGIN_DOCS_FORCE=1 prints them all.
+const pdfOf = (name) => path.join(out, `${name}.pdf`)
+const mtime = (f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0)
+const self = fileURLToPath(import.meta.url)
+const stale = GUIDES.filter(([page, name]) => {
+  if (process.env.MARGIN_DOCS_FORCE) return true
+  const printed = mtime(pdfOf(name))
+  return !printed || printed < mtime(path.join(root, 'docs', `${page}.html`)) || printed < mtime(self) || !fs.existsSync(path.join(out, `${name}.html`))
+})
+if (!stale.length) {
+  console.log('build/Documentation: every guide is up to date')
+  process.exit(0)
+}
+
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'margin-docs-'))
 const browser = spawn(chrome(), ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
 // The profile folder goes once Chrome has stopped writing to it.
@@ -56,7 +71,8 @@ const wsUrl = await new Promise((resolve, reject) => {
     if (m) resolve(m[1])
   })
   browser.on('exit', () => reject(new Error(`Chrome stopped:\n${err}`)))
-  setTimeout(() => reject(new Error('Chrome did not start')), 20000)
+  // unref: once Chrome is up, this timer must not keep the script running (it used to, for 20 s every run).
+  setTimeout(() => reject(new Error('Chrome did not start')), 20000).unref()
 })
 
 const ws = new WebSocket(wsUrl)
@@ -80,14 +96,13 @@ const send = (method, params = {}, sessionId) =>
   })
 
 try {
-  fs.rmSync(out, { recursive: true, force: true })
   fs.mkdirSync(out, { recursive: true })
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
   await send('Page.enable', {}, sessionId)
   // Paper is light, whatever the computer is set to.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] }, sessionId)
-  for (const [page, name] of GUIDES) {
+  for (const [page, name] of stale) {
     const source = path.join(root, 'docs', `${page}.html`)
     // The copy stands alone in a folder, so the links to the other guides point at their new names.
     let html = fs.readFileSync(source, 'utf8')
