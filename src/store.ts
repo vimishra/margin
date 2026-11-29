@@ -87,6 +87,8 @@ export interface Settings {
   /** How 06/10 is read when typing a date: day first (6 October) or month first (June 10). */
   dayFirst: boolean
   sidebarCalendar: boolean
+  /** Leave folders whose name starts with "_" (a tool's own files) out of the sidebar's Notebooks list. */
+  hideUnderscoreFolders: boolean
   /** Sidebar sections the user has switched off; see SIDEBAR_SECTIONS. */
   hiddenSections: string[]
   tabs: boolean
@@ -181,6 +183,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timeFormat: '24',
   dayFirst: true,
   sidebarCalendar: true,
+  hideUnderscoreFolders: true,
   hiddenSections: [],
   tabs: true,
   maxTabs: 0,
@@ -1543,26 +1546,6 @@ export async function captureTask(raw: string, notes = '') {
   const under = notes.split('\n').map((l) => l.trimEnd()).filter((l) => l.trim()).map((l) => '  ' + l)
   appendToNote(get().notes[note.id] ?? note, [`- [ ] ${task}`, ...under].join('\n'), '', true)
   toast(`Task added to the Inbox`, { label: 'Open', run: () => openNote(note.id) })
-}
-
-/**
- * Add lines to the end of the Inbox note and save it at once, waiting for the server to confirm. True when they
- * are safely in the file, so whatever they came from can let go of them.
- */
-export async function addToInbox(lines: string): Promise<boolean> {
-  const note = await ensureInboxNote()
-  if (!note) return false
-  appendToNote(get().notes[note.id] ?? note, lines, '', true)
-  const content = get().notes[note.id]?.content
-  if (content === undefined) return false
-  try {
-    const res = await api.updateNote(note.id, { content, base: get().notes[note.id]?.version })
-    set((s) => ({ notes: { ...s.notes, [note.id]: { ...res.note, content: s.notes[note.id]?.content ?? content } } }))
-    return true
-  } catch (e) {
-    if (isConflict(e)) set((s) => ({ notes: { ...s.notes, [note.id]: e.body.note } }))
-    return false
-  }
 }
 
 /** Put lines into a note's page in front of line `at` (from 0; past the end means at the end), each indented by `indent`. */

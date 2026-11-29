@@ -2,6 +2,15 @@
 
 What changed in each released version of Margin. Installers are on the [releases page](https://github.com/vimishra/margin/releases).
 
+## Unreleased
+
+### Changed
+
+- **Hide folders starting with _** (Settings → General, on by default) turns the 1.59.0 rule that keeps such folders out of the Notebooks list on or off.
+- The page's content security policy no longer allows inline scripts: the theme set before first paint is its own file.
+- Theme files may give the names in the sidebar's rows their own colour (`sidebar."row text color"`, Margin's addition to the format); Things Dark uses it for #D9D9D9, which it showed before by working back from Margin's 85% mix.
+- `npm run test:page` checks the hyphen-before-a-pill and tool-folder rules; `npm test` runs it.
+
 ## 1.59.0 (2026-11-29)
 
 ### Privacy and security

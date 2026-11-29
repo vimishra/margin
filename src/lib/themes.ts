@@ -135,7 +135,9 @@ export function themeVars(t: ThemeFile): Record<string, string> {
   Object.assign(vars, {
     '--theme-side-bg': sideBg,
     '--theme-side-text': sideText,
-    '--theme-side-text-2': mix(sideText, 85, sideBg),
+    // The names in the sidebar's rows: a step under its text, unless the theme gives them a colour (Margin's own key,
+    // sidebar."row text color").
+    '--theme-side-text-2': c('sidebar.row text color') || mix(sideText, 85, sideBg),
     '--theme-side-text-3': c('sidebar.icon color') ? mix(c('sidebar.icon color'), 85, sideBg) : mix(sideText, 60, sideBg),
     '--theme-side-text-4': mix(sideText, 38, sideBg),
     '--theme-side-raised': mix(sideText, sideDark ? 9 : 4, sideBg),

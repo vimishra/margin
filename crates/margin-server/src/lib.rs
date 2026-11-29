@@ -153,12 +153,13 @@ async fn guard(req: Request, next: axum::middleware::Next) -> Response {
 /// What the page may load, sent with index.html. Everything comes from this server; pictures, sound, video and
 /// frames from the web are not loaded (a picture on another server tells that server when the note was opened)
 /// unless the notes folder's setting allows them. The page talks only to this server (`connect-src`), and to the
-/// desktop app it runs in (`ipc:`). Styles are set inline throughout (the editor, a tag's colour), and index.html
-/// has one inline script (the theme, before first paint).
+/// desktop app it runs in (`ipc:`). Scripts come only from the server's own files, never inline (the theme set before
+/// first paint is public/theme-boot.js), so a script slipped into a note could not run. Styles are set inline
+/// throughout (the editor, a tag's colour), so inline styles are allowed.
 fn content_policy(remote: bool) -> String {
     let web = if remote { " https: http:" } else { "" };
     format!(
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; \
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; \
          img-src 'self' data: blob:{web}; media-src 'self' data: blob:{web}; frame-src 'self' blob:{web}; \
          connect-src 'self' ipc: http://ipc.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
     )
@@ -542,6 +543,7 @@ mod tests {
     #[test]
     fn the_page_loads_nothing_from_the_web_unless_allowed() {
         let strict = content_policy(false);
+        assert!(strict.contains("script-src 'self';"), "no inline scripts");
         assert!(strict.contains("img-src 'self' data: blob:;"));
         assert!(strict.contains("frame-src 'self' blob:;"));
         assert!(strict.contains("connect-src 'self' ipc: http://ipc.localhost;"));

@@ -304,6 +304,8 @@ If you only remember one thing: put notes in a few broad notebooks, link generou
 - Keeping generated notes out of the way: Daily, Meetings, Inbox, Templates, Scratch and Assets are notebooks Margin files things into for you (see the table below).
 - Scoping a list. Clicking a notebook shows only what is in it.
 
+**Folders that are not notebooks.** A folder whose name starts with an underscore, such as `_agents`, is taken to hold a program's own files and is left out of the sidebar's Notebooks list, with every folder inside it. Its notes are still in All notes, search, links and the task lists. To show such folders as notebooks, turn off **Hide folders starting with _** in Settings → General.
+
 **What they are bad at.** A note can only be in one notebook, but most notes belong to several topics. A meeting about the Atlas project with a vendor is "Meetings", "Atlas" and "Vendors" all at once. Trying to express that with folders leads to deep trees and time lost deciding where things go.
 
 **How to use them well.**

@@ -708,6 +708,9 @@ export function SettingsModal() {
                 <Row label="Calendar in the sidebar" hint="A small month calendar; click a day to open its daily note.">
                   <Toggle label="Calendar in the sidebar" value={s.sidebarCalendar} onChange={set('sidebarCalendar')} />
                 </Row>
+                <Row label="Hide folders starting with _" hint="Folders such as “_agents” hold a program's own files, not notebooks, so they are left out of the sidebar's Notebooks list. Their notes are still in All notes, search, links and the task lists.">
+                  <Toggle label="Hide folders starting with _" value={s.hideUnderscoreFolders} onChange={set('hideUnderscoreFolders')} />
+                </Row>
                 <Row label="Time format" hint="Used for timestamps on captures and for {{time}} in templates.">
                   <Segmented value={s.timeFormat} onChange={set('timeFormat')} options={[['24', '24-hour · 16:54'], ['12', '12-hour · 4:54 PM']]} />
                 </Row>

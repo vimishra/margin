@@ -113,9 +113,10 @@ const THINGS_DARK = {
   },
   sidebar: {
     'background color': '#272728',
-    // The names in Things 3's sidebar measure #D9D9D9. Margin draws the sidebar's rows a step under this colour
-    // (85% of it over the sidebar's background, themeVars), so this is the value that comes out as #D9D9D9 there.
+    // The sidebar's brightest text (a selected row among it); the names in the other rows are #D9D9D9, as measured in
+    // Things 3's sidebar.
     'text color': '#F8F8F8',
+    'row text color': '#D9D9D9',
     'icon color': '#999999',
     'background secondary color': '#3B3B3E',
     'selected icon color': '#79A9EC',

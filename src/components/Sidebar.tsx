@@ -68,6 +68,7 @@ import { NoteIcon, noteMenu } from './bits'
 import { MiniCalendar } from './MiniCalendar'
 import logo from '../assets/logo.svg'
 import { hint } from '../shortcuts'
+import { isToolFolder } from '../lib/taskRows'
 
 interface TreeNode {
   path: string
@@ -76,16 +77,16 @@ interface TreeNode {
 }
 
 /**
- * The notebooks of the sidebar. A folder whose name starts with an underscore (and everything in it) is left out:
- * such folders hold a tool's own files (`_agents`), not notebooks. Only this list leaves them out; their notes are
- * in All notes, search, links and the task lists as before.
+ * The notebooks of the sidebar. With `hideTools`, a folder whose name starts with an underscore (and everything in it)
+ * is left out (`isToolFolder`; Settings → Sidebar). Only this list leaves them out; their notes are in All notes,
+ * search, links and the task lists as before.
  */
-function buildTree(folders: string[]): TreeNode[] {
+function buildTree(folders: string[], hideTools: boolean): TreeNode[] {
   const roots: TreeNode[] = []
   const byPath = new Map<string, TreeNode>()
   for (const path of [...folders].sort((a, b) => a.localeCompare(b))) {
     const parts = path.split('/')
-    if (parts.some((p) => p.startsWith('_'))) continue
+    if (hideTools && isToolFolder(path)) continue
     const node: TreeNode = { path, name: parts[parts.length - 1], children: [] }
     byPath.set(path, node)
     const parent = byPath.get(parts.slice(0, -1).join('/'))
@@ -161,7 +162,8 @@ export function Sidebar() {
     return run ? runTasks(run).filter((t) => t.state === 'open').length : 0
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notes, triagePath])
-  const tree = useMemo(() => buildTree(folders), [folders])
+  const hideTools = useStore((st) => st.settings.hideUnderscoreFolders)
+  const tree = useMemo(() => buildTree(folders, hideTools), [folders, hideTools])
   const counts = useMemo(() => {
     const m = new Map<string, number>()
     for (const n of list) {

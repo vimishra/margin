@@ -15,9 +15,10 @@
     "app:dist": "vite build && npm run docs:pdf && CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 tauri build --target aarch64-apple-darwin --bundles app && sh scripts/make-dmg.sh",
     "docs": "node scripts/build-docs.mjs",
     "docs:pdf": "node scripts/build-docs.mjs && node scripts/docs-pdf.mjs",
-    "test": "node scripts/check-version.mjs && npm run typecheck && npm run test:tasks && npm run test:triage && cargo test --workspace",
+    "test": "node scripts/check-version.mjs && npm run typecheck && npm run test:tasks && npm run test:triage && npm run test:page && cargo test --workspace",
     "test:tasks": "node scripts/task-fixtures.mjs --check && python3 tools/test_margin_tasks.py",
     "test:triage": "node scripts/triage-check.mjs",
+    "test:page": "node scripts/page-check.mjs",
     "test:server": "cargo test --workspace && node tests/server/parity.mjs",
     "seed": "node scripts/seed-json.mjs"
   },

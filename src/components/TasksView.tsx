@@ -9,6 +9,7 @@ import { pickDayFor, startTaskDrag } from '../taskDrag'
 import { FocusStrip } from './FocusStrip'
 import { focusKey, focusTasks, isFocus, taskKey } from '../lib/focus'
 import { renderInline, renderMarkdown } from '../lib/markdown'
+import { withoutPillHyphen } from '../lib/taskRows'
 import { PRIORITIES, TASK_FILTERS, TASK_LINE, TASK_SOURCES, allTasks, byUrgency, isCarried, isOn, isOverdue, isToday, nextDate, priorityLabel, projectsOf, sameNotebook, selectTasks, shortDate, weekRange, withDetails, within, type ProjectFolders, type Task, type TaskFilter, type TaskGroup, type TaskSource, type TaskView } from '../lib/tasks'
 import { addDays, cx, displayTitle, firstWeekday, local, today, tagStyle } from '../lib/util'
 
@@ -98,13 +99,6 @@ export function taskNotes(note: Note | undefined, task: Task): string {
   const cut = Math.min(...out.map(indentOf))
   return out.map((l) => l.slice(cut)).join('\n')
 }
-
-/**
- * The program that writes tasks puts " - " between a task's words and where it came from ("… Backfills - [chat](…)").
- * The link is drawn as a pill, which is separation enough, so the hyphen before a pill is not drawn. Only in the row:
- * the note's text and the task's own text are as written. A hyphen before anything else stays.
- */
-export const withoutPillHyphen = (html: string) => html.replace(/\s+[-–—]\s+(?=<a\s(?![^>]*\bclass="[^"]*\b(?:wikilink|hashtag|shortlink)\b))/g, ' ')
 
 /**
  * One task with its details. Used in the Tasks view and under daily notes. `star` marks a task that is also in
