@@ -495,7 +495,7 @@ Type `/` at the start of a line or after a space. A menu appears; keep typing to
 
 - **Blocks:** Heading 1–3, Bulleted list, Numbered list, Task, Quote, Text. These change the line you are on and keep its text.
 - **Insert:** Code block, Table, Math block, Inline math, Divider, Link to a note, Web link, Image or file, Callout (and Callout: warning, decision, tip), Footnote.
-- **Dates:** Today, Tomorrow, Yesterday (links to that day's note), Date, Time.
+- **Dates:** Today, Tomorrow, Yesterday (links to that day's note), Date, Time. `/time` writes the time now in bold (**16:54**), like the timestamp of a quick capture; turn off Settings → General → **Bold time from /time** for plain text.
 - **Templates:** one entry per template; it inserts the template's text.
 
 ### Headings

@@ -283,7 +283,7 @@ Headings 1 to 6, bold, italic, strikethrough, highlight (`==text==`: two `=` on 
 
 ### 5.5 Lists
 
-- Bullets show as a round dot in a configurable colour. Numbers are styled the same.
+- Bullets show as a round dot in a configurable colour. Numbers are styled the same. A bullet's text starts 1.3 em after the start of its marker (the dot's box and a gap of 0.25 em), and wrapped lines hang under the text; read mode has the same gap. Numbers and task boxes keep their own widths, and nested levels are placed by the list indent alone.
 - **Cursor** (setting: Line, Thick line, Block (default)): the editor's text cursor is a 2 px line, a 3 px line, or a block 0.6 em wide over the character after the caret, filled with the cursor colour (the accent, or the colour theme's cursor colour) at 55% so the character shows through, and blinking. An editor without the keyboard (the other pane, or every editor while the window is in the back) shows, with Block, an outline of the block where the caret was; with the line styles, no cursor.
 - **Bullet size** (setting: Small, Medium (default), Large): the dot in the editor is the bullet character at 1.25×, 1.75× or 2.25×; read mode draws a dot of the same size (0.4, 0.53 or 0.68 em), centred on the first line, in the marker colour, at every nesting level. In a list that also holds tasks, a bullet's text lines up with the tasks' text and its dot sits where their box is.
 - **Tab** nests an item under the one above; **⇧Tab** un-nests. Numbered lists renumber automatically. Numbered items need three spaces of indent in the file; bullets need two.
@@ -351,7 +351,7 @@ Typing `/` at the start of a line or after a space opens a menu that narrows as 
 | Blocks (change the current line, keep its text) | Heading 1, Heading 2, Heading 3, Bulleted list, Numbered list, Task (also "To-do"), Quote, Text |
 | Insert | Code block, Table, Math block, Inline math, Divider, Link to a note, Web link, Image or file, Callout, Callout: warning, Callout: decision, Callout: tip, Footnote (inserts the next unused number `[^n]` and adds `[^n]: ` after the note's last footnote definition, or at the end, with the cursor there) |
 | Tasks | Due today, Due tomorrow, Due date, Plan for today, Plan for tomorrow, Plan for a day, Someday, P1 high priority, P2 medium priority, P3 low priority |
-| Dates | Today, Tomorrow, Yesterday (each a link to that day's note), Date (as text), Time |
+| Dates | Today, Tomorrow, Yesterday (each a link to that day's note), Date (as text), Time (the time now in the Time format setting, in bold as `**16:54**` unless the setting "Bold time from /time" is off) |
 | Templates | One entry per template; inserts its text with placeholders filled |
 
 Not offered inside code, links or web addresses.
@@ -879,6 +879,7 @@ A settings window with a search box that finds any setting or shortcut by name, 
 | Week starts on | Auto, Sunday, Monday | Auto |
 | Sidebar calendar | on, off | on |
 | Time format | 24-hour, 12-hour | 24-hour |
+| Bold time from /time | on/off | on |
 | Typed dates are day first | on, off | on |
 | Tabs | on, off | on |
 | Record when tasks are done | on, off | on |

@@ -69,7 +69,7 @@ To build an installable app for the platform you are on:
 npm run app:dist
 ```
 
-The result is written to `release/`. `npm run app:pack` builds just the unpacked app, which is quicker. Builds are unsigned.
+The result is written to `release/`. `npm run app:pack` builds just the unpacked app, which is quicker; `npm run app:install` does that and puts it in `/Applications` in place of the one there (it closes that Margin first and opens the new one). Builds are unsigned.
 
 Releases also carry a Linux `.deb` (amd64) for Debian, Ubuntu and a Chromebook's Linux environment, built with `npx electron-builder --linux deb --x64`; see "Installing on Linux or a Chromebook" in the user guide.
 

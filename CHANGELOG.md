@@ -2,6 +2,17 @@
 
 What changed in each released version of Margin. Installers are on the [releases page](https://github.com/vimishra/margin/releases).
 
+## Unreleased
+
+### Added
+
+- **`npm run app:install`** (`scripts/install-local.sh`) builds Margin from the source and installs it in one step: on a Mac it builds the app, closes the Margin running from `/Applications`, puts the new one in its place and opens it; on Linux it builds and updates the launcher entry.
+
+### Changed
+
+- **`/time` writes the time in bold** (`**16:54**`), like the timestamp of a quick capture. Settings → General → **Bold time from /time** (on by default) turns that off.
+- A little more space between a bullet and its text (a quarter of the text size: 4 px at the default size), in the editor and in read mode. Bullets, numbers, task boxes and nested levels stay where they were.
+
 ## 1.60.0 (2026-11-30)
 
 **Linux.** This version fixes how the desktop app looks and is recognised on Linux, and it should now work well both in a Chromebook's Linux environment (Crostini) and on ordinary Linux distributions. The fixes were checked on a Chromebook's Linux (Debian, under Wayland); they are in GTK and so apply to other distributions too, where they have not been tried yet. Nothing changes on a Mac.

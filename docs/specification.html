@@ -374,7 +374,7 @@ Each canvas card is markdown too.
 </ul>
 <h3 id="55-lists">5.5 Lists</h3>
 <ul>
-<li>Bullets show as a round dot in a configurable colour. Numbers are styled the same.</li>
+<li>Bullets show as a round dot in a configurable colour. Numbers are styled the same. A bullet's text starts 1.3 em after the start of its marker (the dot's box and a gap of 0.25 em), and wrapped lines hang under the text; read mode has the same gap. Numbers and task boxes keep their own widths, and nested levels are placed by the list indent alone.</li>
 <li><strong>Cursor</strong> (setting: Line, Thick line, Block (default)): the editor's text cursor is a 2 px line, a 3 px line, or a block 0.6 em wide over the character after the caret, filled with the cursor colour (the accent, or the colour theme's cursor colour) at 55% so the character shows through, and blinking. An editor without the keyboard (the other pane, or every editor while the window is in the back) shows, with Block, an outline of the block where the caret was; with the line styles, no cursor.</li>
 <li><strong>Bullet size</strong> (setting: Small, Medium (default), Large): the dot in the editor is the bullet character at 1.25×, 1.75× or 2.25×; read mode draws a dot of the same size (0.4, 0.53 or 0.68 em), centred on the first line, in the marker colour, at every nesting level. In a list that also holds tasks, a bullet's text lines up with the tasks' text and its dot sits where their box is.</li>
 <li><strong>Tab</strong> nests an item under the one above; <strong>⇧Tab</strong> un-nests. Numbered lists renumber automatically. Numbered items need three spaces of indent in the file; bullets need two.</li>
@@ -457,7 +457,7 @@ Each canvas card is markdown too.
 </tr>
 <tr>
 <td>Dates</td>
-<td>Today, Tomorrow, Yesterday (each a link to that day's note), Date (as text), Time</td>
+<td>Today, Tomorrow, Yesterday (each a link to that day's note), Date (as text), Time (the time now in the Time format setting, in bold as <code>**16:54**</code> unless the setting &quot;Bold time from /time&quot; is off)</td>
 </tr>
 <tr>
 <td>Templates</td>
@@ -1062,6 +1062,11 @@ tag        (?:^|[\s(])#([A-Za-z][A-Za-z0-9_/-]*)
 <td>Time format</td>
 <td>24-hour, 12-hour</td>
 <td>24-hour</td>
+</tr>
+<tr>
+<td>Bold time from /time</td>
+<td>on/off</td>
+<td>on</td>
 </tr>
 <tr>
 <td>Typed dates are day first</td>

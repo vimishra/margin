@@ -9,7 +9,9 @@
   --hair: 1px;
   --ui-weight: 400;
   --list-indent: 28px;
-  --bullet-marker: 1.05em;
+  /* A little air between a bullet and its text, beyond the dot's own box. One value for the editor and read mode. */
+  --bullet-gap: 0.25em;
+  --bullet-marker: calc(1.05em + var(--bullet-gap));
   --task-marker: calc(15px + 0.6em);
   --list-marker: var(--text-3);
   --list-guide: var(--border-strong);
@@ -1846,6 +1848,13 @@ button.crumb:hover {
   /* Bullets are drawn, as in the editor, so their size follows the setting and they sit on the first line's middle. */
   list-style: none;
   position: relative;
+  /* The dot stays where it is; the text moves away from it by the same gap as in the editor. */
+  padding-left: var(--bullet-gap);
+}
+/* A list nested in a bullet keeps its place: the gap moves the item's text, not the levels under it. */
+.md ul > li:not(.task-list-item) > ul,
+.md ul > li:not(.task-list-item) > ol {
+  margin-left: calc(-1 * var(--bullet-gap));
 }
 .md ul > li:not(.task-list-item)::before {
   content: '';

@@ -289,7 +289,8 @@ function slashCommands(ctx: CompletionContext) {
     { label: 'Tomorrow', detail: date('tomorrow')(), apply: insert(() => `[[${date('tomorrow')()}]]`), section: 'Dates' },
     { label: 'Yesterday', detail: date('yesterday')(), apply: insert(() => `[[${date('yesterday')()}]]`), section: 'Dates' },
     { label: 'Date', detail: 'as text', apply: insert(() => today()), section: 'Dates' },
-    { label: 'Time', detail: 'now', apply: insert(() => timeNow()), section: 'Dates' },
+    // In bold unless the setting is off (a setting saved before it existed counts as on), like a capture's timestamp.
+    { label: 'Time', detail: 'now', apply: insert(() => (useStore.getState().settings.boldTime === false ? timeNow() : `**${timeNow()}**`)), section: 'Dates' },
     ...templates().map(
       (t): Completion => ({ label: `Template: ${t.title}`, detail: 'insert', apply: insert(() => fillTemplate(t.content, t.title), true), section: 'Templates' }),
     ),

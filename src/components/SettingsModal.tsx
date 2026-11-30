@@ -714,6 +714,9 @@ export function SettingsModal() {
                 <Row label="Time format" hint="Used for timestamps on captures and for {{time}} in templates.">
                   <Segmented value={s.timeFormat} onChange={set('timeFormat')} options={[['24', '24-hour · 16:54'], ['12', '12-hour · 4:54 PM']]} />
                 </Row>
+                <Row label="Bold time from /time" hint="The slash command /time writes the time in bold, **16:54**, as the timestamp of a quick capture is. Off: the time as plain text.">
+                  <Toggle label="Bold time from /time" value={s.boldTime !== false} onChange={set('boldTime')} />
+                </Row>
                 <Row label="Typed dates" hint="How a date like 06/10 is read when you type it in search or a link.">
                   <Segmented value={s.dayFirst ? 'dmy' : 'mdy'} onChange={(v) => setSetting('dayFirst', v === 'dmy')} options={[['dmy', 'Day first · 6 Oct'], ['mdy', 'Month first · Jun 10']]} />
                 </Row>

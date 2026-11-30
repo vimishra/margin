@@ -84,6 +84,8 @@ export interface Settings {
   inboxFolder: string
   weekStart: 'auto' | 'sunday' | 'monday'
   timeFormat: '24' | '12'
+  /** The slash command /time writes the time in bold (**16:54**), as a quick capture's timestamp is. */
+  boldTime: boolean
   /** How 06/10 is read when typing a date: day first (6 October) or month first (June 10). */
   dayFirst: boolean
   sidebarCalendar: boolean
@@ -181,6 +183,7 @@ export const DEFAULT_SETTINGS: Settings = {
   inboxFolder: 'Inbox',
   weekStart: 'auto',
   timeFormat: '24',
+  boldTime: true,
   dayFirst: true,
   sidebarCalendar: true,
   hideUnderscoreFolders: true,
