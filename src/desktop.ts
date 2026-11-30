@@ -33,6 +33,11 @@ export interface DesktopBridge {
   /** The system's accent colour as "#rrggbb", or null where there is none. */
   accentColor?(): Promise<string | null>
   onAccent?(handler: (color: string | null) => void): () => void
+  /**
+   * Linux only: the page's appearance ("system" when it follows the computer) and its background colour, for the
+   * title bar and menu bar, which GTK draws.
+   */
+  setWindowTheme?(mode: 'light' | 'dark' | 'system', color: [number, number, number] | null): void
   /** A system notification (a task's reminder); a click brings the window forward and calls onNotifyClick with the id. */
   notify?(id: string, title: string, body: string): void
   onNotifyClick?(handler: (id: string) => void): () => void
@@ -72,6 +77,7 @@ function tauriBridge(platform: string): DesktopBridge {
     setGlobalKey: (id, combo) => invoke<GlobalKeys>('global_keys_set', { id, combo }),
     accentColor: () => invoke<string | null>('accent_color'),
     onAccent: (handler) => on<string | null>('accent', handler),
+    ...(platform === 'linux' ? { setWindowTheme: (mode, color) => void invoke('set_window_theme', { mode, color }) } satisfies Partial<DesktopBridge> : {}),
     notify: (id, title, body) => void invoke('notify', { id, title, body }),
     // The system's notifications do not report clicks to the app here.
     onNotifyClick: () => () => {},

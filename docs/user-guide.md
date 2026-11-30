@@ -260,6 +260,10 @@ Each release also has a Linux package, `Margin_<version>_amd64.deb`, for 64-bit 
 
 If a Chromebook keeps showing a generic icon for Margin after an update, it is showing a remembered one: right-click the Terminal icon on the shelf, choose **Shut down Linux**, and open Margin again.
 
+On Linux the title bar and the menu bar are drawn by the system, and they follow Margin's theme: dark with a dark theme, light with a light one, and the menu bar in the theme's own page colour.
+
+**Running a copy you built yourself, without the `.deb`.** A Margin built from the source (`npm run app`) has no entry in the app launcher, and a Chromebook shows a generic penguin for its window. `sh scripts/install-launcher.sh`, run in the source folder, adds the entry and Margin's icons for you only, with no password; `--wayland` makes the entry start Margin under Wayland (on a Chromebook it otherwise uses X11), and `--remove` takes them away again. Quit Margin and start it from the launcher afterwards. The entry starts the copy in the source folder, so building again updates what the launcher opens.
+
 **Notes on Linux:**
 
 - New notes go to `~/Documents/Margin` until you choose a folder with **File → Choose Notes Folder**. On a Chromebook that folder is inside Linux; to keep notes in the Chromebook's own **My files** instead, share a folder with Linux in the Files app (right-click → **Share with Linux**), then choose it under `/mnt/chromeos/MyFiles/`.

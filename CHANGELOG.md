@@ -2,7 +2,18 @@
 
 What changed in each released version of Margin. Installers are on the [releases page](https://github.com/vimishra/margin/releases).
 
-## Unreleased
+## 1.60.0 (2026-11-30)
+
+**Linux.** This version fixes how the desktop app looks and is recognised on Linux, and it should now work well both in a Chromebook's Linux environment (Crostini) and on ordinary Linux distributions. The fixes were checked on a Chromebook's Linux (Debian, under Wayland); they are in GTK and so apply to other distributions too, where they have not been tried yet. Nothing changes on a Mac.
+
+### Added
+
+- **`scripts/install-launcher.sh`** puts a Margin built from the source into the Linux app launcher, with its icons, for the current user and without sudo (`--wayland` or `--x11` to choose the display system, `--remove` to undo). The README lists what building on Linux needs.
+
+### Fixed
+
+- **On Linux the title bar and menu bar follow Margin's theme.** With a dark theme the menu bar stayed white (and the title bar light, unless the system was set to dark, which then left the menu's light text on white). The menu bar now takes the theme's page colour, and the title bar and the menu's text are light or dark to match.
+- **Under Wayland on a Chromebook, ChromeOS can tell which app Margin's window belongs to.** The window gave ChromeOS no application id (it arrived as `(null)`), so the shelf showed the generic penguin whatever launcher entry was installed. Margin now gives its identifier, `org.vikasmishra.margin` (Tauri's `enableGTKAppId`); a launcher entry named `org.vikasmishra.margin.desktop` gets its icon on the shelf. The `.deb` still installs `margin.desktop`, which is matched under X11, as Margin runs on a standard Chromebook Linux.
 
 ### Changed
 

@@ -4,7 +4,7 @@ members = ["crates/margin-server", "crates/margin-web", "src-tauri"]
 
 # The one Rust version number; keep it the same as package.json's (npm test checks).
 [workspace.package]
-version = "1.59.0"
+version = "1.60.0"
 
 # Quick to rebuild (npm run app, app:pack): a change to the page rebuilds the program in about 12 s rather than 42.
 # Installers (app:dist and the GitHub workflows) turn on whole-program optimisation with

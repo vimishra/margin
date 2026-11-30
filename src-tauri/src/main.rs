@@ -434,6 +434,26 @@ fn accent_color() -> Option<String> {
     platform::accent()
 }
 
+/// On Linux the title bar and the menu bar are GTK's, not the page's: the menu bar shows the window's background
+/// through it, and GTK draws the title bar and the menu's text light or dark. The page says which appearance it has
+/// ("light", "dark", or "system" when it follows the computer) and its background colour, so they match it.
+#[tauri::command]
+fn set_window_theme(window: tauri::WebviewWindow, mode: String, color: Option<(u8, u8, u8)>) {
+    if !cfg!(target_os = "linux") {
+        return;
+    }
+    if let Some((r, g, b)) = color {
+        let _ = window.set_background_color(Some(tauri::window::Color(r, g, b, 255)));
+    }
+    // "system" hands the choice back to the computer, so the page can still see it change.
+    let theme = match mode.as_str() {
+        "dark" => Some(tauri::Theme::Dark),
+        "light" => Some(tauri::Theme::Light),
+        _ => None,
+    };
+    let _ = window.set_theme(theme);
+}
+
 #[tauri::command]
 async fn fonts() -> Vec<String> {
     tauri::async_runtime::spawn_blocking(platform::font_families).await.unwrap_or_default()
@@ -545,6 +565,7 @@ fn main() {
             open_in_editor,
             print_page,
             accent_color,
+            set_window_theme,
             fonts,
             notify,
             open_external,

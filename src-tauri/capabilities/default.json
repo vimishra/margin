@@ -28,6 +28,7 @@
     "allow-open-in-editor",
     "allow-print-page",
     "allow-accent-color",
+    "allow-set-window-theme",
     "allow-fonts",
     "allow-notify",
     "allow-open-external",

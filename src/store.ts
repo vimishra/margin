@@ -2255,6 +2255,24 @@ export function applyAppearance() {
   root.style.setProperty('--doc-leading', String(lineHeight))
   root.style.setProperty('--para-space', `${get().settings.paragraphSpacing || 0}em`)
   applyColorTheme(dark)
+  reportWindowTheme()
+}
+
+let windowThemeSent = ''
+/**
+ * On Linux the title bar and menu bar are GTK's: tell the app the page's appearance and background colour whenever
+ * they change, so those follow the theme. "system" is passed on as it is, so the computer's own change still arrives.
+ */
+function reportWindowTheme() {
+  if (!desktop?.setWindowTheme || !document.body) return
+  const parts = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).map(Number)
+  // No colour, or a transparent one: say only light or dark.
+  const color = parts.length >= 3 && parts[3] !== 0 ? (parts.slice(0, 3).map(Math.round) as [number, number, number]) : null
+  const mode = get().theme
+  const key = `${mode} ${color}`
+  if (key === windowThemeSent) return
+  windowThemeSent = key
+  desktop.setWindowTheme(mode, color)
 }
 
 /** The colour theme for the light or the dark appearance, if one is chosen and in the notes folder. */

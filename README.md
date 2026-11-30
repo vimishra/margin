@@ -23,6 +23,27 @@ That builds Margin and opens it as a desktop app. The first run creates a `vault
 
 To run it in a browser instead, `npm run dev` serves it at http://localhost:4321 and reloads as the code changes; `npm start` builds once and serves the optimised version.
 
+### Building on Linux
+
+Besides Node, building needs Rust and, for the desktop app, the GTK and WebKitGTK headers. On Debian or Ubuntu (and a Chromebook's Linux):
+
+```bash
+sudo apt install rustup pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libdbus-1-dev patchelf
+rustup default stable
+```
+
+The browser version (`npm run dev`, `npm run serve`) needs only Rust; `patchelf` only the `.deb`. The first build downloads its Rust packages from crates.io.
+
+To have the Margin you built in the app launcher, with its icon, without building and installing the `.deb`:
+
+```bash
+sh scripts/install-launcher.sh             # add or update the launcher entry and icons, for you only (no sudo)
+sh scripts/install-launcher.sh --wayland   # the same, started under Wayland (on a Chromebook Margin otherwise uses X11)
+sh scripts/install-launcher.sh --remove    # take them away again
+```
+
+The entry starts `target/release/margin` in this folder, so a later `npm run app` is what the launcher starts next.
+
 ## Tasks from the command line
 
 `tools/margin_tasks.py` lists the tasks in your notes from a terminal: the same lists as the app, with filters and JSON output. It is read-only and needs only Python 3.8 or newer.

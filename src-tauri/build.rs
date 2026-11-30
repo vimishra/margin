@@ -12,6 +12,7 @@ const COMMANDS: &[&str] = &[
     "open_in_editor",
     "print_page",
     "accent_color",
+    "set_window_theme",
     "fonts",
     "notify",
     "open_external",
